@@ -592,9 +592,8 @@ private const val CHANGELOG =
 
 private const val NOTICES =
     "Uplixa — Copyright (C) 2026 SwitchToWork. Licensed under GPL-3.0.\n\n" +
-        "Design language: Pebble, carried over from PebbleTube (GPL-3.0) — palette roles, type "
-        "scale, three radii, component " +
-        "vocabulary and motion.\n\n" +
+        "Design language: Pebble, carried over from PebbleTube (GPL-3.0) — palette roles, " +
+        "type scale, three radii, component vocabulary and motion.\n\n" +
         "Typeface: OneGit Sans, bundled with Pebble.\n\n" +
         "Icons: Material Symbols Rounded (Apache 2.0), from google/material-design-icons.\n\n" +
         "Transfer engines: a Kotlin port of Uplixa 3.6.1 — the hosts, the segmented downloader, " +
