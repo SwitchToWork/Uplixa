@@ -113,6 +113,22 @@ object Prefs {
             bump()
         }
 
+    /** The build whose notes have been read, so a new build can announce itself once. */
+    var lastSeenWhatsNew: String
+        get() = sp.getString("lastSeenWhatsNew", "") ?: ""
+        set(value) {
+            sp.edit().putString("lastSeenWhatsNew", value).apply()
+            bump()
+        }
+
+    /** When the update check last ran, for the line under it. */
+    var lastUpdateCheck: Long
+        get() = sp.getLong("lastUpdateCheck", 0L)
+        set(value) {
+            sp.edit().putLong("lastUpdateCheck", value).apply()
+            bump()
+        }
+
     /** Copy a finished upload's link to the clipboard without being asked. */
     var autoCopy: Boolean
         get() = sp.getBoolean("autoCopy", true)

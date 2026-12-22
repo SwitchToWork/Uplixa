@@ -78,6 +78,7 @@ import java.net.URL
 fun AboutScreen(
     onBack: (() -> Unit)?,
     onOpenDeveloper: () -> Unit,
+    onOpenWhatsNew: () -> Unit,
     toast: (String, ToastTone) -> Unit,
 ) {
     val context = LocalContext.current
@@ -172,7 +173,7 @@ fun AboutScreen(
                         subtitle = "Release notes for ${BuildConfig.VERSION_NAME}",
                         icon = PebbleIcons.RefreshClockwise,
                         chevron = true,
-                        onClick = { dialog = AboutDialog.CHANGELOG },
+                        onClick = onOpenWhatsNew,
                     )
                     PebbleDivider(startInset = PebbleDim.cardPad)
                     PebbleNavRow(
@@ -253,14 +254,6 @@ fun AboutScreen(
     }
 
     when (dialog) {
-        AboutDialog.CHANGELOG -> PebbleDialog(
-            title = "What's new",
-            body = CHANGELOG,
-            confirmText = "Close",
-            onConfirm = { dialog = null },
-            onDismiss = { dialog = null },
-            dismissText = null,
-        )
         AboutDialog.NOTICES -> PebbleDialog(
             title = "Notices",
             body = NOTICES,
@@ -416,7 +409,7 @@ fun DeveloperScreen(
 
 /* ---------------------------------------------------------------------- parts */
 
-private enum class AboutDialog { CHANGELOG, DEVICE, NOTICES }
+private enum class AboutDialog { DEVICE, NOTICES }
 
 @Composable
 private fun AboutHeader() {

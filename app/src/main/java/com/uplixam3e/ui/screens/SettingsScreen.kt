@@ -137,10 +137,20 @@ fun SettingsScreen(toast: (String, ToastTone) -> Unit) {
             Route.About -> AboutScreen(
                 onBack = { go(Route.Hub, false) },
                 onOpenDeveloper = { go(Route.Developer, true) },
+                onOpenWhatsNew = { go(Route.WhatsNew, true) },
                 toast = toast,
             )
             Route.Developer -> DeveloperScreen(
                 onBack = { go(Route.About, false) },
+                toast = toast,
+            )
+            Route.WhatsNew -> WhatsNewScreen(
+                onDone = { go(Route.Hub, false) },
+                toast = toast,
+            )
+            Route.Update -> UpdateScreen(
+                onBack = { go(Route.Hub, false) },
+                onOpenWhatsNew = { go(Route.WhatsNew, true) },
                 toast = toast,
             )
         }
@@ -159,6 +169,10 @@ private sealed interface Route {
     data object About : Route
 
     data object Developer : Route
+
+    data object WhatsNew : Route
+
+    data object Update : Route
 }
 
 /** The pages the hub opens, and the group each one sits in. */
@@ -249,6 +263,27 @@ private fun SettingsHub(
                             icon = PebbleIcons.Info,
                             chevron = true,
                             onClick = { onOpen(Route.About) },
+                        )
+                        PebbleDivider(startInset = PebbleDim.cardPad)
+                        PebbleNavRow(
+                            title = "What's new",
+                            subtitle = "Release notes for v${BuildConfig.VERSION_NAME}",
+                            icon = PebbleIcons.RefreshClockwise,
+                            chevron = true,
+                            onClick = { onOpen(Route.WhatsNew) },
+                        )
+                        PebbleDivider(startInset = PebbleDim.cardPad)
+                        PebbleNavRow(
+                            title = "Check for updates",
+                            subtitle =
+                                if (Prefs.lastUpdateCheck > 0) {
+                                    "Last checked ${com.uplixam3e.core.Fmt.ago(Prefs.lastUpdateCheck)}"
+                                } else {
+                                    "Reads the project's GitHub releases"
+                                },
+                            icon = PebbleIcons.Download,
+                            chevron = true,
+                            onClick = { onOpen(Route.Update) },
                         )
                         PebbleDivider(startInset = PebbleDim.cardPad)
                         PebbleNavRow(

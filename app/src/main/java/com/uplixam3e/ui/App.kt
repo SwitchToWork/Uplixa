@@ -25,7 +25,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uplixam3e.BuildConfig
 import com.uplixam3e.core.Prefs
+import com.uplixam3e.ui.screens.WhatsNewScreen
+import androidx.compose.foundation.background
 import com.uplixam3e.ui.pebble.PebbleDim
 import com.uplixam3e.ui.pebble.PebbleIcons
 import com.uplixam3e.ui.pebble.PebbleNavBar
@@ -43,6 +46,7 @@ import com.uplixam3e.ui.screens.UploadScreen
 import com.uplixam3e.ui.theme.PaletteId
 import com.uplixam3e.ui.theme.ThemeMode
 import com.uplixam3e.ui.theme.UplixaTheme
+import com.uplixam3e.ui.theme.pebble
 import kotlinx.coroutines.delay
 
 /** The five pages, in the order the nav bar shows them. */
@@ -81,6 +85,10 @@ fun UplixaRoot() {
         accentKey = look.accent,
     ) {
         val overlay = remember { OverlayState() }
+        // A build the user has not read the notes for announces itself once, over the page.
+        var showWhatsNew by remember {
+            mutableStateOf(Prefs.lastSeenWhatsNew != BuildConfig.VERSION_NAME)
+        }
         var tab by remember { mutableStateOf(Tab.UPLOAD) }
         var draftLink by remember { mutableStateOf("") }
         var toast by remember { mutableStateOf<ToastMessage?>(null) }
@@ -91,6 +99,7 @@ fun UplixaRoot() {
 
         // Back is navigation before it is exit: from any tab it returns to Upload, and only then
         // does it leave the app. Without this the gesture closed Uplixa from wherever you were.
+        BackHandler(enabled = showWhatsNew) { showWhatsNew = false }
         BackHandler(enabled = tab != Tab.UPLOAD) { tab = Tab.UPLOAD }
 
         LaunchedEffect(toast) {
@@ -144,7 +153,20 @@ fun UplixaRoot() {
                         )
                     }
 
-                    toast?.let { message ->
+                    if (showWhatsNew) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(pebble.bg),
+                    ) {
+                        WhatsNewScreen(
+                            onDone = { showWhatsNew = false },
+                            toast = showToast,
+                        )
+                    }
+                }
+
+                toast?.let { message ->
                         PebbleToast(
                             text = message.text,
                             tone = message.tone,
