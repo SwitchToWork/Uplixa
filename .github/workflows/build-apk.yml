@@ -42,11 +42,11 @@ jobs:
         if: success()
         run: |
           mkdir -p dist
-          version="${GITHUB_REF_NAME//\//-}"
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/uplixa-m3e-${version}-debug.apk"
+          short="${GITHUB_SHA::7}"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/uplixa-m3e-${short}-debug.apk"
           for apk in app/build/outputs/apk/release/*.apk; do
             [ -e "$apk" ] || continue
-            cp "$apk" "dist/uplixa-m3e-${version}-release-unsigned.apk"
+            cp "$apk" "dist/uplixa-m3e-${short}-release-unsigned.apk"
           done
           ls -lh dist
 
