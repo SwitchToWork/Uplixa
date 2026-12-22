@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The upload glyph: an arrow leaving a tray. Drawn on the 108dp adaptive grid, kept inside the
+     72dp safe zone so no launcher masks the arrow's head. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#F1F3EC"
+        android:pathData="M54,30 L54,58 M54,30 L44,41 M54,30 L64,41"
+        android:strokeColor="#F1F3EC"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M38,64 L38,72 A6,6 0 0 0 44,78 L64,78 A6,6 0 0 0 70,72 L70,64"
+        android:strokeColor="#F1F3EC"
+        android:strokeWidth="6"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>

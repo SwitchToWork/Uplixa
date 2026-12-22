@@ -1,0 +1,141 @@
+package com.uplixam3e.core
+
+import android.content.Context
+import android.content.SharedPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * The settings store, shared by the app and the transfer service.
+ *
+ * Every write bumps [version], a counter the screens collect: Compose then redraws the page that
+ * asked, without each setting needing its own flow or the store needing to know who is looking.
+ */
+object Prefs {
+    private lateinit var sp: SharedPreferences
+
+    private val _version = MutableStateFlow(0)
+    val version: StateFlow<Int> = _version
+
+    fun init(context: Context) {
+        if (!::sp.isInitialized) {
+            sp = context.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+        }
+    }
+
+    private const val NAME = "uplixa_m3e"
+
+    private fun bump() {
+        _version.value = _version.value + 1
+    }
+
+    /** The raw store, for the two places that keep their own keys (drive tokens, the link list). */
+    fun raw(): SharedPreferences = sp
+
+    /* ------------------------------------------------------------------ look */
+
+    var palette: String
+        get() = sp.getString("palette", "sage") ?: "sage"
+        set(value) {
+            sp.edit().putString("palette", value).apply()
+            bump()
+        }
+
+    var themeMode: String
+        get() = sp.getString("theme", "system") ?: "system"
+        set(value) {
+            sp.edit().putString("theme", value).apply()
+            bump()
+        }
+
+    var accent: String
+        get() = sp.getString("accent", "palette") ?: "palette"
+        set(value) {
+            sp.edit().putString("accent", value).apply()
+            bump()
+        }
+
+    /* --------------------------------------------------------------- uploads */
+
+    /** The host new uploads go to. */
+    var provider: String
+        get() = sp.getString("provider", "gofile") ?: "gofile"
+        set(value) {
+            sp.edit().putString("provider", value).apply()
+            bump()
+        }
+
+    /** The API key the chosen host needs, or the GoFile account token. */
+    var token: String
+        get() = sp.getString("token", "") ?: ""
+        set(value) {
+            sp.edit().putString("token", value).apply()
+            bump()
+        }
+
+    /** The user's own server, for the "My server" host. */
+    var server: String
+        get() = sp.getString("server", "") ?: ""
+        set(value) {
+            sp.edit().putString("server", value).apply()
+            bump()
+        }
+
+    /** Copy a finished upload's link to the clipboard without being asked. */
+    var autoCopy: Boolean
+        get() = sp.getBoolean("autoCopy", true)
+        set(value) {
+            sp.edit().putBoolean("autoCopy", value).apply()
+            bump()
+        }
+
+    /* ------------------------------------------------------------- downloads */
+
+    /** Connections per file. One disables segmented downloading. */
+    var parts: Int
+        get() = sp.getInt("parts", 1).coerceIn(1, 16)
+        set(value) {
+            sp.edit().putInt("parts", value.coerceIn(1, 16)).apply()
+            bump()
+        }
+
+    /** Files downloading at the same time. */
+    var concurrent: Int
+        get() = sp.getInt("concurrent", 1).coerceIn(1, 5)
+        set(value) {
+            sp.edit().putInt("concurrent", value.coerceIn(1, 5)).apply()
+            bump()
+        }
+
+    /** Refuse to download over mobile data. */
+    var wifiOnly: Boolean
+        get() = sp.getBoolean("wifiOnly", false)
+        set(value) {
+            sp.edit().putBoolean("wifiOnly", value).apply()
+            bump()
+        }
+
+    /** Cap in KB/s shared by every part of every download. Zero is unlimited. */
+    var speedKb: Int
+        get() = sp.getInt("speedKb", 0).coerceAtLeast(0)
+        set(value) {
+            sp.edit().putInt("speedKb", value.coerceAtLeast(0)).apply()
+            bump()
+        }
+
+    /** Verify a finished download with SHA-256. */
+    var checksum: Boolean
+        get() = sp.getBoolean("checksum", false)
+        set(value) {
+            sp.edit().putBoolean("checksum", value).apply()
+            bump()
+        }
+
+    /** Start downloading as soon as a link opens the app. */
+    var autoLink: Boolean
+        get() = sp.getBoolean("autoLink", true)
+        set(value) {
+            sp.edit().putBoolean("autoLink", value).apply()
+            bump()
+        }
+}

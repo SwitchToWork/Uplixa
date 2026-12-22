@@ -1,0 +1,171 @@
+package com.uplixam3e.ui
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uplixam3e.core.Prefs
+import com.uplixam3e.engine.PickedFile
+import com.uplixam3e.engine.UploadEngine
+import com.uplixam3e.net.Downloads
+import com.uplixam3e.ui.pebble.PebbleDim
+import com.uplixam3e.ui.pebble.PebbleIcons
+import com.uplixam3e.ui.pebble.PebbleNavBar
+import com.uplixam3e.ui.pebble.PebblePage
+import com.uplixam3e.ui.pebble.PebbleTab
+import com.uplixam3e.ui.pebble.PebbleToast
+import com.uplixam3e.ui.pebble.ToastTone
+import com.uplixam3e.ui.screens.DownloadScreen
+import com.uplixam3e.ui.screens.FilesScreen
+import com.uplixam3e.ui.screens.LinksScreen
+import com.uplixam3e.ui.screens.SettingsScreen
+import com.uplixam3e.ui.screens.UploadScreen
+import com.uplixam3e.ui.theme.PaletteId
+import com.uplixam3e.ui.theme.ThemeMode
+import com.uplixam3e.ui.theme.UplixaTheme
+import kotlinx.coroutines.delay
+
+/** What another app handed the activity: files to upload, or a link to download. */
+data class IncomingShare(
+    val files: List<PickedFile>,
+    val link: String?,
+)
+
+/** The five pages, in the order the nav bar shows them. */
+enum class Tab(
+    val label: String,
+    val icon: ImageVector,
+) {
+    UPLOAD("Upload", PebbleIcons.CloudUpload),
+    FILES("Files", PebbleIcons.Folder),
+    LINKS("Links", PebbleIcons.Link),
+    DOWNLOAD("Download", PebbleIcons.Download),
+    SETTINGS("Settings", PebbleIcons.Settings),
+}
+
+private data class ToastMessage(
+    val text: String,
+    val tone: ToastTone,
+)
+
+/**
+ * The app: a page, a floating nav bar, and one voice for everything it has to say.
+ *
+ * The theme is read from the settings store here and nowhere else, so changing the palette repaints
+ * the whole tree from one place. Tabs cross-fade rather than slide: a tab is a place, not a step, and
+ * sliding the full width for a place you have already been reads as a mistake.
+ */
+@Composable
+fun UplixaRoot(
+    incoming: IncomingShare?,
+    onIncomingHandled: () -> Unit,
+) {
+    // Collected so a change in Settings repaints the app, not just the settings page.
+    val tick by Prefs.version.collectAsStateWithLifecycle()
+
+    UplixaTheme(
+        palette = PaletteId.fromKey(Prefs.palette),
+        mode = ThemeMode.fromKey(Prefs.themeMode),
+        accentKey = Prefs.accent,
+    ) {
+        var tab by remember { mutableStateOf(Tab.UPLOAD) }
+        var draftLink by remember { mutableStateOf("") }
+        var toast by remember { mutableStateOf<ToastMessage?>(null) }
+
+        val showToast: (String, ToastTone) -> Unit = { text, tone ->
+            toast = ToastMessage(text, tone)
+        }
+
+        LaunchedEffect(toast) {
+            if (toast != null) {
+                delay(2_600)
+                toast = null
+            }
+        }
+
+        // A file shared in, or a host link opened, becomes work straight away.
+        LaunchedEffect(incoming) {
+            val share = incoming ?: return@LaunchedEffect
+            when {
+                share.files.isNotEmpty() -> {
+                    UploadEngine.add(share.files)
+                    tab = Tab.UPLOAD
+                    showToast(
+                        if (share.files.size == 1) "Uploading ${share.files.first().name}" else "Uploading ${share.files.size} files",
+                        ToastTone.Plain,
+                    )
+                }
+                !share.link.isNullOrBlank() -> {
+                    val link = share.link.orEmpty()
+                    draftLink = link
+                    tab = Tab.DOWNLOAD
+                    if (Prefs.autoLink) {
+                        Downloads.add(link, Prefs.token)
+                        showToast("Downloading that link", ToastTone.Plain)
+                    }
+                }
+            }
+            onIncomingHandled()
+        }
+
+        PebblePage {
+            Box(Modifier.fillMaxSize()) {
+                AnimatedContent(
+                    targetState = tab,
+                    transitionSpec = {
+                        fadeIn(tween(220)) togetherWith fadeOut(tween(120))
+                    },
+                    label = "tab",
+                    modifier = Modifier.fillMaxSize(),
+                ) { current ->
+                    when (current) {
+                        Tab.UPLOAD -> UploadScreen(toast = showToast)
+                        Tab.FILES -> FilesScreen(toast = showToast)
+                        Tab.LINKS -> LinksScreen(toast = showToast)
+                        Tab.DOWNLOAD -> DownloadScreen(
+                            toast = showToast,
+                            draftLink = draftLink,
+                            onDraftConsumed = { draftLink = "" },
+                        )
+                        Tab.SETTINGS -> SettingsScreen(toast = showToast)
+                    }
+                }
+
+                PebbleNavBar(
+                    tabs = Tab.entries.map { PebbleTab(icon = it.icon, label = it.label) },
+                    selected = tab.ordinal,
+                    onSelect = { index -> tab = Tab.entries[index] },
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+
+                toast?.let { message ->
+                    PebbleToast(
+                        text = message.text,
+                        tone = message.tone,
+                        modifier =
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .systemBarsPadding()
+                                .padding(bottom = PebbleDim.navClearance),
+                    )
+                }
+            }
+        }
+    }
+}

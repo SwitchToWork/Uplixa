@@ -1,0 +1,14 @@
+Uplixa M3e
+Copyright (C) 2026 SwitchToWork
+
+This app is built on PebbleTube's design language: its palette roles, its type scale,
+its three corner radii and its component vocabulary are taken from that project and
+carried over, so a page here is drawn the same way a PebbleTube page is.
+
+  PebbleTube — Copyright (C) 2026 Convx Project — GPL-3.0
+  OneGit Sans (res/font/onegit_sans.ttf) — bundled with PebbleTube
+  Material Symbols Rounded icon paths (ui/pebble/PebbleIcons.kt) — Apache License 2.0,
+    from google/material-design-icons
+
+The transfer engines (upload hosts, segmented downloader, wormhole encryption, Drive
+upload) are a Kotlin port of the original Uplixa 3.6.1 sources.
