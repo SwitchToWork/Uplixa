@@ -3,7 +3,7 @@
 Upload to twelve free hosts, download straight from a link, and share from any app —
 as a native Kotlin app, drawn in PebbleTube's design language.
 
-**Package:** `com.uplixam3e` · **Version:** 1.0.0 · **Licence:** GPL-3.0
+**Package:** `com.uplixam3e` · **Version:** 1.1.0 · **Licence:** GPL-3.0
 
 This is a full rewrite of [Uplixa](https://github.com/SwitchToWork/Uplixa) 3.6.1, which was a Java
 app with a WebView for its interface. Every screen here is Compose, and every transfer engine is
@@ -31,7 +31,11 @@ and PKCE over a loopback redirect and scoped to `drive.file`.
 
 **Files** — the phone's own photos, videos and audio through MediaStore, one tap to upload.
 
-**Share sheet** — send one file, several, or a link into Uplixa from any app; it queues immediately.
+**The share panel** — sharing a file from any app, or opening one of the hosts' links, opens a
+sheet at the foot of the screen over whatever you were doing; the full app never comes up. It shows
+each file's own progress, the link with Copy and Share the moment it lands, and Pause/Resume on a
+download. "Open Uplixa" expands into the app. The window is transparent and undimmed, the sheet
+drags down to dismiss, and the transfer keeps running when it does.
 
 **Notifications** — one ongoing row while transfers run, one finished row per file with the link or
 the saved file as its action.

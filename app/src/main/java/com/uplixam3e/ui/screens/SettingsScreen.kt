@@ -39,6 +39,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.uplixam3e.BuildConfig
 import com.uplixam3e.core.Fmt
 import com.uplixam3e.core.Logs
 import com.uplixam3e.core.Prefs
@@ -176,7 +177,7 @@ private fun summary(
                 if (Prefs.wifiOnly) " · Wi-Fi only" else ""
         Section.LINKS -> if (Prefs.autoLink) "Download as soon as a link opens" else "Only fill the field in"
         Section.ACTIVITY -> "${Logs.lines.value.size} lines"
-        Section.ABOUT -> "1.0.0 · GPL-3.0"
+        Section.ABOUT -> "${BuildConfig.VERSION_NAME} · GPL-3.0"
     }
 
 /* ------------------------------------------------------------------ appearance */
@@ -691,7 +692,7 @@ private fun AboutSection() {
         PebbleSectionLabel("Uplixa M3e")
         PebbleCard {
             Column(Modifier.padding(PebbleDim.cardPad)) {
-                Text("Version 1.0.0", style = PebbleType.row, color = pal.ink)
+                Text("Version ${BuildConfig.VERSION_NAME}", style = PebbleType.row, color = pal.ink)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "Upload to twelve free hosts, download straight from a link, and share from any app. " +

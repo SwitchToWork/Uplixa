@@ -17,8 +17,8 @@ android {
         applicationId = "com.uplixam3e"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -41,6 +41,8 @@ android {
 
     buildFeatures {
         compose = true
+        // So the About page can print the version it was built as, rather than a literal that drifts.
+        buildConfig = true
     }
 
     packaging {
