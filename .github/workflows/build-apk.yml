@@ -2,15 +2,24 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
+    branches:
+      - "**"
   pull_request:
   workflow_dispatch:
 
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
+    name: Assemble APK
     runs-on: ubuntu-latest
+    timeout-minutes: 40
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out
+        uses: actions/checkout@v4
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -21,12 +30,50 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
 
+      # The build prints every Kotlin error, so a failed run is a list of what to fix.
       - name: Assemble debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon --stacktrace assembleDebug
 
-      - name: Upload APK
+      - name: Assemble release APK (unsigned)
+        if: success()
+        run: ./gradlew --no-daemon --stacktrace assembleRelease
+
+      - name: Name the APKs
+        if: success()
+        run: |
+          mkdir -p dist
+          version="${GITHUB_REF_NAME//\//-}"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/uplixa-m3e-${version}-debug.apk"
+          for apk in app/build/outputs/apk/release/*.apk; do
+            [ -e "$apk" ] || continue
+            cp "$apk" "dist/uplixa-m3e-${version}-release-unsigned.apk"
+          done
+          ls -lh dist
+
+      - name: Upload debug APK
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: uplixa-m3e-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: dist/*debug.apk
           if-no-files-found: error
+
+      - name: Upload release APK
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: uplixa-m3e-release
+          path: dist/*release-unsigned.apk
+          if-no-files-found: warn
+
+      # Keeps the compiler output when the build fails, so the run does not have to be re-read.
+      - name: Upload build reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          path: |
+            app/build/reports/**
+            build/reports/**
+          if-no-files-found: ignore
+          retention-days: 5
