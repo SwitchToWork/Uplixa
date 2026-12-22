@@ -1,9 +1,11 @@
 package com.uplixam3e.ui.screens
 
 import android.content.ClipData
+import android.graphics.BitmapFactory
 import android.content.ClipboardManager
 import android.content.Context
 import android.os.Build
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -12,6 +14,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -23,6 +26,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,13 +35,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.uplixam3e.BuildConfig
+import com.uplixam3e.R
 import com.uplixam3e.core.Developer
+import com.uplixam3e.core.TelegramDirectory
+import com.uplixam3e.core.TelegramInfo
 import com.uplixam3e.ui.pebble.CookieTile
 import com.uplixam3e.ui.pebble.PebbleBadge
 import com.uplixam3e.ui.pebble.PebbleCard
@@ -51,6 +63,9 @@ import com.uplixam3e.ui.pebble.PebbleTopBar
 import com.uplixam3e.ui.pebble.ToastTone
 import com.uplixam3e.ui.theme.PebbleType
 import com.uplixam3e.ui.theme.pebble
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.net.URL
 
 /**
  * About: what this app is, who made it, and every way to reach them.
@@ -124,7 +139,7 @@ fun AboutScreen(
                             .padding(horizontal = PebbleDim.cardPad, vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Avatar(initials = "BU")
+                        Avatar()
                         Spacer(Modifier.width(14.dp))
                         Column(Modifier.weight(1f)) {
                             Text(Developer.NAME, style = PebbleType.row, color = pebble.ink, maxLines = 1)
@@ -314,7 +329,7 @@ fun DeveloperScreen(
                             .padding(horizontal = PebbleDim.cardPad, vertical = 18.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
-                        Avatar(initials = "BU", size = 64.dp)
+                        Avatar(size = 64.dp)
                         Spacer(Modifier.height(12.dp))
                         Text(Developer.NAME, style = PebbleType.title, color = pebble.ink)
                         Spacer(Modifier.height(4.dp))
@@ -439,7 +454,13 @@ private fun AboutHeader() {
     }
 }
 
-/** A Telegram room: the handle, what it is for, and one way in. */
+/**
+ * A Telegram room: its real picture and title from Telegram's own preview page, the handle, what it
+ * is for, and one way in.
+ *
+ * The name, the photograph and the member count are fetched once and cached; until they arrive —
+ * or if the network is down — the card says the handle, which is all it needs to be useful.
+ */
 @Composable
 private fun TelegramCard(
     handle: String,
@@ -448,6 +469,9 @@ private fun TelegramCard(
     onJoin: () -> Unit,
 ) {
     val pal = pebble
+    var info by remember(handle) { mutableStateOf<TelegramInfo?>(null) }
+    LaunchedEffect(handle) { info = TelegramDirectory.fetch(handle) }
+
     PebbleCard(Modifier.clickable(onClick = onJoin)) {
         Row(
             Modifier
@@ -455,20 +479,23 @@ private fun TelegramCard(
                 .padding(horizontal = PebbleDim.cardPad, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                Modifier
-                    .size(42.dp)
-                    .clip(CircleShape)
-                    .background(pal.soft),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(PebbleIcons.ChatBubble, null, tint = pal.accentDeep, modifier = Modifier.size(20.dp))
-            }
+            ChannelPhoto(url = info?.photoUrl, size = 46.dp)
             Spacer(Modifier.width(14.dp))
             Column(Modifier.weight(1f)) {
                 Text(label, style = PebbleType.eyebrow, color = pal.muted)
-                Text("@$handle", style = PebbleType.row, color = pal.ink, maxLines = 1)
-                Text(blurb, style = PebbleType.body, color = pal.muted, maxLines = 2)
+                Text(
+                    text = info?.title ?: "@$handle",
+                    style = PebbleType.row,
+                    color = pal.ink,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text("@$handle", style = PebbleType.caption, color = pal.accentDeep, maxLines = 1)
+                if (info?.members != null) {
+                    Text(info?.members ?: "", style = PebbleType.caption, color = pal.muted, maxLines = 1)
+                } else {
+                    Text(blurb, style = PebbleType.body, color = pal.muted, maxLines = 2)
+                }
             }
             Spacer(Modifier.width(8.dp))
             PebblePill(text = "Join", onClick = onJoin, selected = true)
@@ -476,11 +503,14 @@ private fun TelegramCard(
     }
 }
 
+/**
+ * The creator's own portrait, bundled.
+ *
+ * It ships in the app rather than being fetched: a page about a person should not show a grey
+ * circle because a server is slow, and the picture is 16 KB.
+ */
 @Composable
-private fun Avatar(
-    initials: String,
-    size: androidx.compose.ui.unit.Dp = 48.dp,
-) {
+private fun Avatar(size: androidx.compose.ui.unit.Dp = 48.dp) {
     val pal = pebble
     Box(
         Modifier
@@ -489,7 +519,52 @@ private fun Avatar(
             .background(pal.soft),
         contentAlignment = Alignment.Center,
     ) {
-        Text(initials, style = PebbleType.pill, color = pal.accentDeep)
+        Image(
+            painter = painterResource(R.drawable.dev_avatar),
+            contentDescription = "BonkerUnkil (Bonki)",
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
+}
+
+/** A Telegram channel's picture, decoded at the size the card draws it. */
+@Composable
+private fun ChannelPhoto(
+    url: String?,
+    size: androidx.compose.ui.unit.Dp,
+) {
+    val pal = pebble
+    val bitmap by produceState<ImageBitmap?>(initialValue = null, url) {
+        value =
+            withContext(Dispatchers.IO) {
+                url?.let { link ->
+                    runCatching {
+                        URL(link).openStream().use { stream ->
+                            BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                        }
+                    }.getOrNull()
+                }
+            }
+    }
+    Box(
+        Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(pal.soft),
+        contentAlignment = Alignment.Center,
+    ) {
+        val image = bitmap
+        if (image != null) {
+            Image(
+                bitmap = image,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Icon(PebbleIcons.ChatBubble, null, tint = pal.accentDeep, modifier = Modifier.size(size * 0.45f))
+        }
     }
 }
 

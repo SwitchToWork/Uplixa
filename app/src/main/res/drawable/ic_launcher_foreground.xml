@@ -1,23 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The upload glyph: an arrow leaving a tray. Drawn on the 108dp adaptive grid, kept inside the
-     72dp safe zone so no launcher masks the arrow's head. -->
+<!--
+    The launcher icon, and the tile the About page shows: Material's cloud-upload glyph on the
+    accent's wash. The path is the app's own PebbleIcons.CloudUpload, drawn on Material Symbols'
+    960-unit grid, so the launcher and the About header are the same drawing rather than two.
+-->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <path
-        android:fillColor="#F1F3EC"
-        android:pathData="M54,30 L54,58 M54,30 L44,41 M54,30 L64,41"
-        android:strokeColor="#F1F3EC"
-        android:strokeWidth="6"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:fillColor="#00000000"
-        android:pathData="M38,64 L38,72 A6,6 0 0 0 44,78 L64,78 A6,6 0 0 0 70,72 L70,64"
-        android:strokeColor="#F1F3EC"
-        android:strokeWidth="6"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+    <group
+        android:scaleX="0.047917"
+        android:scaleY="0.047917"
+        android:translateX="31.0"
+        android:translateY="77.0">
+        <path
+            android:fillColor="#1D2A17"
+            android:pathData="M260-160q-91 0-155.5-63T40-377q0-78 47-139t123-78q25-92 100-149t170-57q117 0 198.5 81.5T760-520q69 8 114.5 59.5T920-340q0 75-52.5 127.5T740-160H520v-286l36 35q11 11 27.5 11t28.5-12q11-11 11-28t-11-28L508-572q-12-12-28-12t-28 12L348-468q-11 11-11.5 27.5T348-412q11 11 27.5 11.5T404-411l36-35v286H260Z" />
+    </group>
 </vector>

@@ -1,5 +1,6 @@
 package com.uplixam3e.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.slideInVertically
@@ -87,6 +88,10 @@ fun UplixaRoot() {
         val showToast: (String, ToastTone) -> Unit = { text, tone ->
             toast = ToastMessage(text, tone)
         }
+
+        // Back is navigation before it is exit: from any tab it returns to Upload, and only then
+        // does it leave the app. Without this the gesture closed Uplixa from wherever you were.
+        BackHandler(enabled = tab != Tab.UPLOAD) { tab = Tab.UPLOAD }
 
         LaunchedEffect(toast) {
             if (toast != null) {

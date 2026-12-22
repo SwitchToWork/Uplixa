@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -100,6 +101,12 @@ fun SettingsScreen(toast: (String, ToastTone) -> Unit) {
     val go: (Route, Boolean) -> Unit = { target, isForward ->
         forward = isForward
         route = target
+    }
+
+    // Back goes up one page, not out of the app: a section, About and Developer are all "inside".
+    BackHandler(enabled = route != Route.Hub) {
+        forward = false
+        route = Route.Hub
     }
 
     AnimatedContent(
