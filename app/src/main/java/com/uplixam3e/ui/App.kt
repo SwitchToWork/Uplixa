@@ -8,6 +8,7 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,13 +65,14 @@ private data class ToastMessage(
  */
 @Composable
 fun UplixaRoot() {
-    // Collected so a change in Settings repaints the app, not just the settings page.
-    val tick by Prefs.version.collectAsStateWithLifecycle()
+    // One snapshot of the three look settings: the palette, the mode and the accent. Collected, so
+    // choosing a palette in Settings repaints the whole app and not just the settings page.
+    val look by Prefs.look.collectAsStateWithLifecycle()
 
     UplixaTheme(
-        palette = PaletteId.fromKey(Prefs.palette),
-        mode = ThemeMode.fromKey(Prefs.themeMode),
-        accentKey = Prefs.accent,
+        palette = PaletteId.fromKey(look.palette),
+        mode = ThemeMode.fromKey(look.mode),
+        accentKey = look.accent,
     ) {
         var tab by remember { mutableStateOf(Tab.UPLOAD) }
         var draftLink by remember { mutableStateOf("") }
@@ -95,7 +97,12 @@ fun UplixaRoot() {
                         fadeIn(tween(220)) togetherWith fadeOut(tween(120))
                     },
                     label = "tab",
-                    modifier = Modifier.fillMaxSize(),
+                    // The page's wash runs under the status bar; the content starts below it, so no
+                    // title ever sits under the clock.
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .statusBarsPadding(),
                 ) { current ->
                     when (current) {
                         Tab.UPLOAD -> UploadScreen(toast = showToast)

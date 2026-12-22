@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
@@ -72,11 +73,13 @@ fun PebbleSheet(
     BackHandler(enabled = true) { close() }
 
     Box(modifier.fillMaxSize()) {
-        val scrimAlpha = (1f - progress.value) * 0.45f
+        // The scrim darkens; it does not lighten. Using ink here turned a black page grey in dark
+        // palettes, which read as the theme not applying at all.
+        val scrimAlpha = (1f - progress.value) * if (pal.dark) 0.62f else 0.45f
         Box(
             Modifier
                 .fillMaxSize()
-                .background(pal.ink.copy(alpha = scrimAlpha))
+                .background((if (pal.dark) Color.Black else pal.ink).copy(alpha = scrimAlpha))
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,

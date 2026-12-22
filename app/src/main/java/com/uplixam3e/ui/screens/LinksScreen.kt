@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +39,7 @@ import com.uplixam3e.ui.pebble.PebbleDim
 import com.uplixam3e.ui.pebble.PebbleEmptyState
 import com.uplixam3e.ui.pebble.PebbleIcons
 import com.uplixam3e.ui.pebble.PebblePill
+import com.uplixam3e.ui.pebble.PebblePopIn
 import com.uplixam3e.ui.pebble.PebbleRoundButton
 import com.uplixam3e.ui.pebble.PebbleTextField
 import com.uplixam3e.ui.pebble.PebbleTopBar
@@ -120,8 +122,9 @@ fun LinksScreen(toast: (String, ToastTone) -> Unit) {
                 )
             }
         } else {
-            items(shown, key = { it.id }) { link ->
+            itemsIndexed(shown, key = { _, link -> link.id }) { index, link ->
                 Box(Modifier.padding(horizontal = PebbleDim.gutter, vertical = 5.dp)) {
+                    PebblePopIn(index = index) {
                     LinkCard(
                         link = link,
                         onCopy = {
@@ -132,6 +135,7 @@ fun LinksScreen(toast: (String, ToastTone) -> Unit) {
                         onOpen = { openLink(context, link.url) },
                         onDelete = { pendingDelete = link },
                     )
+                    }
                 }
             }
         }

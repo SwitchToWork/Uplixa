@@ -6,6 +6,19 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /**
+ * The three settings that decide how the app looks, as one value.
+ *
+ * They are a single flow rather than three getters because Compose only redraws what it can observe:
+ * a plain `SharedPreferences` getter changes without telling anyone, which is exactly how a palette
+ * picker ends up doing nothing. One snapshot, one recomposition, no doubt.
+ */
+data class Look(
+    val palette: String,
+    val mode: String,
+    val accent: String,
+)
+
+/**
  * The settings store, shared by the app and the transfer service.
  *
  * Every write bumps [version], a counter the screens collect: Compose then redraws the page that
@@ -17,9 +30,13 @@ object Prefs {
     private val _version = MutableStateFlow(0)
     val version: StateFlow<Int> = _version
 
+    private val _look = MutableStateFlow(Look("sage", "system", "palette"))
+    val look: StateFlow<Look> = _look
+
     fun init(context: Context) {
         if (!::sp.isInitialized) {
             sp = context.applicationContext.getSharedPreferences(NAME, Context.MODE_PRIVATE)
+            _look.value = Look(palette, themeMode, accent)
         }
     }
 
@@ -38,6 +55,7 @@ object Prefs {
         get() = sp.getString("palette", "sage") ?: "sage"
         set(value) {
             sp.edit().putString("palette", value).apply()
+            _look.value = _look.value.copy(palette = value)
             bump()
         }
 
@@ -45,6 +63,7 @@ object Prefs {
         get() = sp.getString("theme", "system") ?: "system"
         set(value) {
             sp.edit().putString("theme", value).apply()
+            _look.value = _look.value.copy(mode = value)
             bump()
         }
 
@@ -52,6 +71,7 @@ object Prefs {
         get() = sp.getString("accent", "palette") ?: "palette"
         set(value) {
             sp.edit().putString("accent", value).apply()
+            _look.value = _look.value.copy(accent = value)
             bump()
         }
 

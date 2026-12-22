@@ -103,10 +103,10 @@ fun PebblePage(
     content: @Composable () -> Unit,
 ) {
     val pal = pebble
-    val wash =
-        remember(pal.bgTop, pal.bg) {
-            Brush.verticalGradient(listOf(pal.bgTop, pal.bg, pal.bg))
-        }
+    // A theme change is a change of room, so the walls fade rather than flip.
+    val top by animateColorAsState(pal.bgTop, tween(360), label = "pageTop")
+    val bottom by animateColorAsState(pal.bg, tween(360), label = "pageBg")
+    val wash = remember(top, bottom) { Brush.verticalGradient(listOf(top, bottom, bottom)) }
     Box(
         modifier =
             modifier
@@ -215,10 +215,11 @@ fun PebbleCard(
     color: Color = pebble.card,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val fill by animateColorAsState(color, tween(360), label = "cardFill")
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(radius),
-        color = color,
+        color = fill,
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
     ) { Column(content = content) }
@@ -230,12 +231,13 @@ fun PebblePanel(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val fill by animateColorAsState(pebble.panel, tween(360), label = "panelFill")
     Column(
         modifier =
             modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(PebbleDim.panel))
-                .background(pebble.panel),
+                .background(fill),
         content = content,
     )
 }
@@ -729,7 +731,14 @@ fun PebbleProgressRing(
     track: Color = pebble.seg,
     content: (@Composable () -> Unit)? = null,
 ) {
-    val animated by animateFloatAsState(progress.coerceIn(0f, 1f), tween(320), label = "ring")
+    val animated by animateFloatAsState(
+        targetValue = progress.coerceIn(0f, 1f),
+        animationSpec = androidx.compose.animation.core.spring(
+            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioNoBouncy,
+            stiffness = androidx.compose.animation.core.Spring.StiffnessLow,
+        ),
+        label = "ring",
+    )
     Box(modifier.size(size), contentAlignment = Alignment.Center) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
             val w = stroke.toPx()

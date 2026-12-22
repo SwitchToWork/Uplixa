@@ -1,5 +1,7 @@
 package com.uplixam3e.ui.theme
 
+import android.app.Activity
+import android.graphics.drawable.ColorDrawable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -10,13 +12,18 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import com.uplixam3e.R
 
 /** Light, dark, or true black for OLED screens, or whatever the phone is doing. */
@@ -180,6 +187,28 @@ private fun schemeOf(pal: PebblePal): ColorScheme {
 }
 
 /**
+ * Keeps the window in step with the room.
+ *
+ * Three things have to follow the palette or the app looks broken at its edges: the status and
+ * navigation bar icons (dark icons on a light page, light icons on a dark one), and the window
+ * background behind the Compose tree — a light window showing for one frame before a dark page is
+ * exactly the white flash a dark theme is supposed to avoid.
+ */
+@Composable
+private fun SystemBars(pal: PebblePal) {
+    val view = LocalView.current
+    val context = LocalContext.current
+    val window = (context as? Activity)?.window
+    SideEffect {
+        if (window == null || view.isInEditMode) return@SideEffect
+        val controller = WindowCompat.getInsetsController(window, view)
+        controller.isAppearanceLightStatusBars = !pal.dark
+        controller.isAppearanceLightNavigationBars = !pal.dark
+        runCatching { window.setBackgroundDrawable(ColorDrawable(pal.bg.toArgb())) }
+    }
+}
+
+/**
  * The theme the whole app draws in.
  *
  * [palette] is the room, [mode] decides which of its three variants is used, and [accentKey] tints
@@ -210,6 +239,8 @@ fun UplixaTheme(
     val scheme = remember(pal) { schemeOf(pal) }
     val typography = pebbleTypography()
     val shapes = pebbleShapes()
+
+    SystemBars(pal)
 
     CompositionLocalProvider(LocalPebblePal provides pal) {
         MaterialTheme(colorScheme = scheme, typography = typography, shapes = shapes, content = content)

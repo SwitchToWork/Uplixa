@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -53,6 +54,7 @@ import com.uplixam3e.ui.pebble.PebbleEmptyState
 import com.uplixam3e.ui.pebble.PebbleIcons
 import com.uplixam3e.ui.pebble.PebbleNavRow
 import com.uplixam3e.ui.pebble.PebblePill
+import com.uplixam3e.ui.pebble.PebblePopIn
 import com.uplixam3e.ui.pebble.PebblePrimaryButton
 import com.uplixam3e.ui.pebble.PebbleProgressBar
 import com.uplixam3e.ui.pebble.PebbleProgressRing
@@ -176,8 +178,9 @@ fun UploadScreen(toast: (String, ToastTone) -> Unit) {
                 )
             }
         } else {
-            items(jobs, key = { it.id }) { job ->
+            itemsIndexed(jobs, key = { _, job -> job.id }) { index, job ->
                 Box(Modifier.padding(horizontal = PebbleDim.gutter, vertical = 5.dp)) {
+                    PebblePopIn(index = index) {
                     JobCard(
                         job = job,
                         onCancel = { UploadEngine.cancel(job.id) },
@@ -189,6 +192,7 @@ fun UploadScreen(toast: (String, ToastTone) -> Unit) {
                         onShare = { share(context, job.url, job.name) },
                         onRemove = { UploadEngine.remove(job.id) },
                     )
+                    }
                 }
             }
         }

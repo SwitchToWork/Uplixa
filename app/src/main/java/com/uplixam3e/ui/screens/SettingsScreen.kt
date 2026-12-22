@@ -5,6 +5,13 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,6 +21,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -35,12 +43,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uplixam3e.BuildConfig
-import com.uplixam3e.core.Fmt
+import com.uplixam3e.core.Developer
 import com.uplixam3e.core.Logs
 import com.uplixam3e.core.Prefs
 import com.uplixam3e.net.Drive
@@ -50,13 +59,14 @@ import com.uplixam3e.ui.pebble.PebbleBadge
 import com.uplixam3e.ui.pebble.PebbleCard
 import com.uplixam3e.ui.pebble.PebbleDim
 import com.uplixam3e.ui.pebble.PebbleDivider
+import com.uplixam3e.ui.pebble.PebbleGroup
 import com.uplixam3e.ui.pebble.PebbleIcons
 import com.uplixam3e.ui.pebble.PebbleNavRow
 import com.uplixam3e.ui.pebble.PebblePill
+import com.uplixam3e.ui.pebble.PebblePopIn
 import com.uplixam3e.ui.pebble.PebblePrimaryButton
 import com.uplixam3e.ui.pebble.PebbleRoundButton
 import com.uplixam3e.ui.pebble.PebbleSecondaryButton
-import com.uplixam3e.ui.pebble.PebbleSectionLabel
 import com.uplixam3e.ui.pebble.PebbleSegmented
 import com.uplixam3e.ui.pebble.PebbleTextField
 import com.uplixam3e.ui.pebble.PebbleToggleRow
@@ -72,83 +82,183 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** The settings hub's sections, each a page of its own. */
-private enum class Section(
-    val label: String,
-    val blurb: String,
-    val icon: androidx.compose.ui.graphics.vector.ImageVector,
-) {
-    APPEARANCE("Appearance", "Palette, light or dark, accent colour", PebbleIcons.Palette),
-    UPLOADS("Uploads", "Host, API key, your own server", PebbleIcons.CloudUpload),
-    DRIVE("Google Drive", "Sign in once to upload into your own Drive", PebbleIcons.CloudDone),
-    DOWNLOADS("Downloads", "Connections, speed cap, checksums", PebbleIcons.Download),
-    LINKS("Opened links", "What happens when a link opens the app", PebbleIcons.Link),
-    ACTIVITY("Activity", "Every request the app made, and what came back", PebbleIcons.Clock),
-    ABOUT("About", "Version, licence and credits", PebbleIcons.Info),
-}
-
 /**
- * Settings: a hub of seven focused pages rather than one long scroll.
+ * Settings: a hub of focused pages, PebbleTube's way.
  *
- * Each page is one subject, and its rows say what the setting *does*, not just what it is called —
- * "Wi-Fi only" without "refuses mobile data" leaves the user guessing at the one thing they came to
- * change.
+ * The hub is a search field over three groups, and every row says what the page it opens *does* —
+ * "Sage · Dark" under Appearance, "GoFile · No fixed limit" under Uploads. A section is a page of
+ * its own rather than a fold in one long scroll, and it slides in from the right while the hub
+ * slides out, so going back is the same motion reversed.
  */
 @Composable
 fun SettingsScreen(toast: (String, ToastTone) -> Unit) {
     val context = LocalContext.current
     val tick by Prefs.version.collectAsStateWithLifecycle()
-    var section by remember { mutableStateOf<Section?>(null) }
+    var route by remember { mutableStateOf<Route>(Route.Hub) }
+    var forward by remember { mutableStateOf(true) }
 
-    val current = section
-    if (current == null) {
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(bottom = PebbleDim.navClearance),
-        ) {
-            item { PebbleTopBar(eyebrow = "Uplixa M3e", title = "Settings") }
-            item {
-                Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
-                    PebbleCard {
-                        Section.entries.forEachIndexed { index, entry ->
-                            if (index > 0) PebbleDivider(startInset = PebbleDim.cardPad)
-                            PebbleNavRow(
-                                title = entry.label,
-                                subtitle = summary(entry, context),
-                                icon = entry.icon,
-                                chevron = true,
-                                onClick = { section = entry },
-                            )
+    val go: (Route, Boolean) -> Unit = { target, isForward ->
+        forward = isForward
+        route = target
+    }
+
+    AnimatedContent(
+        targetState = route,
+        transitionSpec = {
+            val direction = if (forward) 1 else -1
+            (
+                slideInHorizontally(animationSpec = tween(260)) { width -> direction * width / 3 } +
+                    fadeIn(tween(200))
+                ) togetherWith (
+                slideOutHorizontally(animationSpec = tween(200)) { width -> -direction * width / 8 } +
+                    fadeOut(tween(140))
+                )
+        },
+        label = "settingsRoute",
+        modifier = Modifier.fillMaxSize(),
+    ) { current ->
+        when (current) {
+            Route.Hub -> SettingsHub(
+                context = context,
+                onOpen = { go(it, true) },
+            )
+            is Route.Section -> SectionPage(
+                id = current.id,
+                toast = toast,
+                onBack = { go(Route.Hub, false) },
+            )
+            Route.About -> AboutScreen(
+                onBack = { go(Route.Hub, false) },
+                onOpenDeveloper = { go(Route.Developer, true) },
+                toast = toast,
+            )
+            Route.Developer -> DeveloperScreen(
+                onBack = { go(Route.About, false) },
+                toast = toast,
+            )
+        }
+    }
+}
+
+/* ------------------------------------------------------------------ the routes */
+
+private sealed interface Route {
+    data object Hub : Route
+
+    data class Section(
+        val id: SectionId,
+    ) : Route
+
+    data object About : Route
+
+    data object Developer : Route
+}
+
+/** The pages the hub opens, and the group each one sits in. */
+private enum class SectionId(
+    val label: String,
+    val blurb: String,
+    val icon: ImageVector,
+    val group: String,
+) {
+    APPEARANCE("Appearance", "Palette, light or dark, accent colour", PebbleIcons.Palette, "Look"),
+    UPLOADS("Uploads", "Host, API key, your own server", PebbleIcons.CloudUpload, "Transfers"),
+    DOWNLOADS("Downloads", "Connections, speed cap, checksums", PebbleIcons.Download, "Transfers"),
+    DRIVE("Google Drive", "Sign in once to upload into your own Drive", PebbleIcons.CloudDone, "Transfers"),
+    LINKS("Opened links", "What happens when a link opens the app", PebbleIcons.Link, "App"),
+    ACTIVITY("Activity", "Every request the app made, and what came back", PebbleIcons.Clock, "App"),
+}
+
+/* --------------------------------------------------------------------- the hub */
+
+@Composable
+private fun SettingsHub(
+    context: Context,
+    onOpen: (Route) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val groups = SectionId.entries.groupBy { it.group }
+
+    val matches: (String, String) -> Boolean = { label, blurb ->
+        query.isBlank() ||
+            label.contains(query, ignoreCase = true) ||
+            blurb.contains(query, ignoreCase = true)
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(bottom = PebbleDim.navClearance),
+    ) {
+        item {
+            PebbleTopBar(
+                eyebrow = "Uplixa M3e · v${BuildConfig.VERSION_NAME}",
+                title = "Settings",
+            )
+        }
+
+        item {
+            Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
+                PebbleTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = "Search settings",
+                    leading = PebbleIcons.Search,
+                )
+                Spacer(Modifier.height(16.dp))
+            }
+        }
+
+        groups.entries.forEachIndexed { groupIndex, (group, sections) ->
+            val visible = sections.filter { matches(it.label, summary(it, context)) }
+            if (visible.isEmpty()) return@forEachIndexed
+            item(key = "group-$group") {
+                PebblePopIn(index = groupIndex) {
+                    Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
+                        PebbleGroup(header = group) {
+                            visible.forEachIndexed { rowIndex, section ->
+                                if (rowIndex > 0) PebbleDivider(startInset = PebbleDim.cardPad)
+                                PebbleNavRow(
+                                    title = section.label,
+                                    subtitle = summary(section, context),
+                                    icon = section.icon,
+                                    chevron = true,
+                                    onClick = { onOpen(Route.Section(section)) },
+                                )
+                            }
                         }
+                        Spacer(Modifier.height(16.dp))
                     }
-                    Spacer(Modifier.height(18.dp))
                 }
             }
         }
-    } else {
-        LazyColumn(
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(bottom = PebbleDim.navClearance),
-        ) {
-            item {
-                PebbleTopBar(
-                    eyebrow = "Settings",
-                    title = current.label,
-                    onBack = { section = null },
-                )
-            }
-            item {
+
+        item {
+            PebblePopIn(index = groups.size) {
                 Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
-                    when (current) {
-                        Section.APPEARANCE -> AppearanceSection()
-                        Section.UPLOADS -> UploadsSection(toast)
-                        Section.DRIVE -> DriveSection(toast)
-                        Section.DOWNLOADS -> DownloadsSection()
-                        Section.LINKS -> LinksSection()
-                        Section.ACTIVITY -> ActivitySection(toast)
-                        Section.ABOUT -> AboutSection()
+                    PebbleGroup(header = "About") {
+                        PebbleNavRow(
+                            title = "About ${Developer.APP}",
+                            subtitle = "Version, licence, contributors",
+                            icon = PebbleIcons.Info,
+                            chevron = true,
+                            onClick = { onOpen(Route.About) },
+                        )
+                        PebbleDivider(startInset = PebbleDim.cardPad)
+                        PebbleNavRow(
+                            title = "Developer",
+                            subtitle = "${Developer.NAME} · @${Developer.CHANNEL}",
+                            icon = PebbleIcons.Person,
+                            chevron = true,
+                            onClick = { onOpen(Route.Developer) },
+                        )
                     }
-                    Spacer(Modifier.height(24.dp))
+                    Spacer(Modifier.height(18.dp))
+                    Text(
+                        text = "Made by ${Developer.NAME} · ${Developer.LICENSE}",
+                        style = PebbleType.caption,
+                        color = pebble.muted,
+                    )
+                    Spacer(Modifier.height(8.dp))
                 }
             }
         }
@@ -156,29 +266,62 @@ fun SettingsScreen(toast: (String, ToastTone) -> Unit) {
 }
 
 private fun summary(
-    section: Section,
+    section: SectionId,
     context: Context,
 ): String =
     when (section) {
-        Section.APPEARANCE ->
-            "${PaletteId.fromKey(Prefs.palette).label} · ${ThemeMode.fromKey(Prefs.themeMode).label}"
-        Section.UPLOADS -> {
+        SectionId.APPEARANCE -> "${PaletteId.fromKey(Prefs.palette).label} · ${ThemeMode.fromKey(Prefs.themeMode).label}"
+        SectionId.UPLOADS -> {
             val host = Providers.get(Prefs.provider)
             "${host?.name ?: "No host"} · ${host?.limit ?: ""}"
         }
-        Section.DRIVE ->
+        SectionId.DOWNLOADS ->
+            "${Prefs.parts} connection(s) · ${Prefs.concurrent} at once" +
+                if (Prefs.wifiOnly) " · Wi-Fi only" else ""
+        SectionId.DRIVE ->
             if (Drive.connected(context)) {
                 "Signed in as ${Drive.account(context).ifEmpty { "your account" }}"
             } else {
                 "Not signed in"
             }
-        Section.DOWNLOADS ->
-            "${Prefs.parts} connection(s) · ${Prefs.concurrent} at once" +
-                if (Prefs.wifiOnly) " · Wi-Fi only" else ""
-        Section.LINKS -> if (Prefs.autoLink) "Download as soon as a link opens" else "Only fill the field in"
-        Section.ACTIVITY -> "${Logs.lines.value.size} lines"
-        Section.ABOUT -> "${BuildConfig.VERSION_NAME} · GPL-3.0"
+        SectionId.LINKS -> if (Prefs.autoLink) "Download as soon as a link opens" else "Only fill the field in"
+        SectionId.ACTIVITY -> "${Logs.lines.value.size} lines"
     }
+
+/* ------------------------------------------------------------- a section page */
+
+@Composable
+private fun SectionPage(
+    id: SectionId,
+    toast: (String, ToastTone) -> Unit,
+    onBack: () -> Unit,
+) {
+    LazyColumn(
+        modifier = Modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(bottom = PebbleDim.navClearance),
+    ) {
+        item {
+            PebbleTopBar(
+                eyebrow = id.group,
+                title = id.label,
+                onBack = onBack,
+            )
+        }
+        item {
+            Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
+                when (id) {
+                    SectionId.APPEARANCE -> AppearanceSection()
+                    SectionId.UPLOADS -> UploadsSection(toast)
+                    SectionId.DOWNLOADS -> DownloadsSection()
+                    SectionId.DRIVE -> DriveSection(toast)
+                    SectionId.LINKS -> LinksSection()
+                    SectionId.ACTIVITY -> ActivitySection(toast)
+                }
+                Spacer(Modifier.height(24.dp))
+            }
+        }
+    }
+}
 
 /* ------------------------------------------------------------------ appearance */
 
@@ -187,27 +330,25 @@ private fun AppearanceSection() {
     val pal = pebble
     val modes = ThemeMode.entries
     Column {
-        PebbleSectionLabel("Mode")
-        PebbleCard {
+        PebbleGroup(
+            header = "Mode",
+            footer = ThemeMode.fromKey(Prefs.themeMode).blurb,
+        ) {
             Column(Modifier.padding(PebbleDim.cardPad)) {
                 PebbleSegmented(
                     options = modes.map { it.label },
-                    selected = modes.indexOf(ThemeMode.fromKey(Prefs.themeMode)),
+                    selected = modes.indexOf(ThemeMode.fromKey(Prefs.themeMode)).coerceAtLeast(0),
                     onSelect = { Prefs.themeMode = modes[it].key },
-                )
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    ThemeMode.fromKey(Prefs.themeMode).blurb,
-                    style = PebbleType.caption,
-                    color = pal.muted,
                 )
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(16.dp))
 
-        PebbleSectionLabel("Palette")
-        PebbleCard {
-            Column(Modifier.padding(horizontal = PebbleDim.cardPad, vertical = 8.dp)) {
+        PebbleGroup(
+            header = "Palette",
+            footer = "Every palette has a light, a dark and a true-black room; the mode above picks which one you see.",
+        ) {
+            Column(Modifier.padding(horizontal = PebbleDim.cardPad, vertical = 6.dp)) {
                 PaletteId.entries.forEach { id ->
                     val preview = UplixaPalettes.forPalette(id, dark = pal.dark)
                     val selected = id == PaletteId.fromKey(Prefs.palette)
@@ -235,17 +376,14 @@ private fun AppearanceSection() {
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
-                        if (selected) {
-                            PebbleBadge("In force")
-                        }
+                        if (selected) PebbleBadge("In force")
                     }
                 }
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(16.dp))
 
-        PebbleSectionLabel("Accent")
-        PebbleCard {
+        PebbleGroup(header = "Accent") {
             Column(Modifier.padding(PebbleDim.cardPad)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Accents.all.forEach { accent ->
@@ -261,23 +399,43 @@ private fun AppearanceSection() {
                                 .size(34.dp)
                                 .clip(CircleShape)
                                 .background(color)
-                                .then(
-                                    if (chosen) {
-                                        Modifier.border(2.dp, pal.ink, CircleShape)
-                                    } else {
-                                        Modifier
-                                    },
-                                )
+                                .then(if (chosen) Modifier.border(2.dp, pal.ink, CircleShape) else Modifier)
                                 .clickable { Prefs.accent = accent.key },
                         )
                     }
                 }
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "The accent tints the page a little, not just the buttons: at 0% the room stops changing, at 18% every card takes the colour and stops being Pebble's.",
+                    "The accent tints the page a little, not just the buttons.",
                     style = PebbleType.caption,
                     color = pal.muted,
                 )
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+
+        // A live preview: the same card, in the room the settings above just chose.
+        PebbleGroup(header = "Preview") {
+            Column(Modifier.padding(PebbleDim.cardPad)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Box(
+                        Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(PebbleDim.tile))
+                            .background(pal.soft),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(PebbleIcons.CloudUpload, null, tint = pal.accentDeep, modifier = Modifier.size(20.dp))
+                    }
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text("Uplixa-1.0.0.apk", style = PebbleType.row, color = pal.ink, maxLines = 1)
+                        Text("2.4 MB of 6.1 MB · 1.8 MB/s", style = PebbleType.body, color = pal.muted, maxLines = 1)
+                    }
+                    PebbleBadge("39%")
+                }
+                Spacer(Modifier.height(12.dp))
+                PebblePill(text = "Copy link", onClick = {}, selected = true, icon = PebbleIcons.ContentCopy)
             }
         }
     }
@@ -303,8 +461,10 @@ private fun UploadsSection(toast: (String, ToastTone) -> Unit) {
     val host = Providers.get(Prefs.provider)
 
     Column {
-        PebbleSectionLabel("Host")
-        PebbleCard {
+        PebbleGroup(
+            header = "Host",
+            footer = "Only hosts that take a gigabyte or more are listed.",
+        ) {
             Providers.groups.forEach { (category, hosts) ->
                 Column(Modifier.padding(horizontal = PebbleDim.cardPad, vertical = 6.dp)) {
                     Text(category, style = PebbleType.label, color = pal.muted)
@@ -329,29 +489,23 @@ private fun UploadsSection(toast: (String, ToastTone) -> Unit) {
                             Text(item.name, style = PebbleType.row, color = pal.ink, maxLines = 1)
                             Text(item.limit, style = PebbleType.body, color = pal.muted, maxLines = 1)
                         }
-                        if (item.needsKey) {
-                            Icon(PebbleIcons.Key, null, tint = pal.muted)
-                        }
+                        if (item.needsKey) Icon(PebbleIcons.Key, null, tint = pal.muted, modifier = Modifier.size(18.dp))
                     }
                 }
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(16.dp))
 
-        PebbleSectionLabel(if (host?.needsKey == true) "API key" else "Token")
-        PebbleCard {
+        PebbleGroup(
+            header = if (host?.needsKey == true) "API key" else "Token",
+            footer =
+                when {
+                    host?.needsKey == true -> "${host.name} refuses every upload without a key."
+                    host?.mode == com.uplixam3e.net.HostMode.CUSTOM -> "Your server takes a multipart POST with a field called file."
+                    else -> "Optional. A token keeps uploads on your own account."
+                },
+        ) {
             Column(Modifier.padding(PebbleDim.cardPad)) {
-                Text(
-                    text =
-                        when {
-                            host?.needsKey == true -> "${host.name} refuses every upload without a key."
-                            host?.mode == com.uplixam3e.net.HostMode.CUSTOM -> "Your server takes a multipart POST with a field called file."
-                            else -> "Optional. A token keeps uploads on your own account."
-                        },
-                    style = PebbleType.body,
-                    color = pal.muted,
-                )
-                Spacer(Modifier.height(10.dp))
                 PebbleTextField(
                     value = tokenDraft,
                     onValueChange = { tokenDraft = it },
@@ -369,10 +523,9 @@ private fun UploadsSection(toast: (String, ToastTone) -> Unit) {
                 )
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(16.dp))
 
-        PebbleSectionLabel("Your own server")
-        PebbleCard {
+        PebbleGroup(header = "Your own server") {
             Column(Modifier.padding(PebbleDim.cardPad)) {
                 PebbleTextField(
                     value = serverDraft,
@@ -391,10 +544,9 @@ private fun UploadsSection(toast: (String, ToastTone) -> Unit) {
                 )
             }
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(16.dp))
 
-        PebbleSectionLabel("Behaviour")
-        PebbleCard {
+        PebbleGroup(header = "Behaviour") {
             PebbleToggleRow(
                 icon = PebbleIcons.ContentCopy,
                 title = "Copy the link when an upload finishes",
@@ -402,6 +554,143 @@ private fun UploadsSection(toast: (String, ToastTone) -> Unit) {
                 checked = Prefs.autoCopy,
                 onCheckedChange = { Prefs.autoCopy = it },
             )
+        }
+    }
+}
+
+/* --------------------------------------------------------------------- downloads */
+
+@Composable
+private fun DownloadsSection() {
+    val pal = pebble
+    val partOptions = listOf(1, 4, 8, 16)
+    val concurrentOptions = listOf(1, 2, 3, 5)
+    val speedOptions = listOf(0, 512, 1024, 2048)
+
+    Column {
+        PebbleGroup(
+            header = "Connections",
+            footer = "One connection is the most reliable path. Several beat a host that throttles a single stream; hosts that refuse parts fall back on their own.",
+        ) {
+            Column(Modifier.padding(PebbleDim.cardPad)) {
+                Text("Parts per file", style = PebbleType.row, color = pal.ink)
+                Spacer(Modifier.height(10.dp))
+                PebbleSegmented(
+                    options = partOptions.map { if (it == 1) "1 (off)" else "$it" },
+                    selected = partOptions.indexOf(Prefs.parts).coerceAtLeast(0),
+                    onSelect = { Prefs.parts = partOptions[it] },
+                )
+                Spacer(Modifier.height(16.dp))
+                Text("Downloads at once", style = PebbleType.row, color = pal.ink)
+                Spacer(Modifier.height(10.dp))
+                PebbleSegmented(
+                    options = concurrentOptions.map { "$it" },
+                    selected = concurrentOptions.indexOf(Prefs.concurrent).coerceAtLeast(0),
+                    onSelect = { Prefs.concurrent = concurrentOptions[it] },
+                )
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+
+        PebbleGroup(
+            header = "Limits",
+            footer = "The speed cap is shared by every part of every download, so the total is what you set.",
+        ) {
+            Column(Modifier.padding(PebbleDim.cardPad)) {
+                Text("Speed cap", style = PebbleType.row, color = pal.ink)
+                Spacer(Modifier.height(10.dp))
+                PebbleSegmented(
+                    options = speedOptions.map {
+                        when (it) {
+                            0 -> "Off"
+                            512 -> "512 KB"
+                            1024 -> "1 MB"
+                            else -> "2 MB"
+                        }
+                    },
+                    selected = speedOptions.indexOf(Prefs.speedKb).coerceAtLeast(0),
+                    onSelect = { Prefs.speedKb = speedOptions[it] },
+                )
+            }
+            PebbleDivider()
+            PebbleToggleRow(
+                icon = PebbleIcons.Wifi,
+                title = "Wi-Fi only",
+                subtitle = "Refuses to download over mobile data, and says so on the row.",
+                checked = Prefs.wifiOnly,
+                onCheckedChange = { Prefs.wifiOnly = it },
+            )
+            PebbleDivider()
+            PebbleToggleRow(
+                icon = PebbleIcons.CheckCircle,
+                title = "Verify with SHA-256",
+                subtitle = "Hashes the finished file, so a corrupt download is provable.",
+                checked = Prefs.checksum,
+                onCheckedChange = { Prefs.checksum = it },
+            )
+        }
+    }
+}
+
+/* ------------------------------------------------------------------------ links */
+
+@Composable
+private fun LinksSection() {
+    val pal = pebble
+    Column {
+        PebbleGroup(
+            header = "Opened links",
+            footer = "Uplixa declares the VIEW filters without autoVerify, so it is only ever a candidate in Android's chooser — never the silent handler of every link.",
+        ) {
+            PebbleToggleRow(
+                icon = PebbleIcons.Link,
+                title = "Download as soon as a link opens Uplixa",
+                subtitle = "Off means the link is only filled into the field, and you press Download.",
+                checked = Prefs.autoLink,
+                onCheckedChange = { Prefs.autoLink = it },
+            )
+        }
+    }
+}
+
+/* --------------------------------------------------------------------- activity */
+
+@Composable
+private fun ActivitySection(toast: (String, ToastTone) -> Unit) {
+    val context = LocalContext.current
+    val lines by Logs.lines.collectAsStateWithLifecycle()
+    val pal = pebble
+
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            PebblePill(
+                text = "Copy",
+                onClick = {
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                    clipboard?.setPrimaryClip(ClipData.newPlainText("Uplixa log", Logs.text()))
+                    toast("Log copied", ToastTone.Ok)
+                },
+                icon = PebbleIcons.ContentCopy,
+            )
+            Spacer(Modifier.width(8.dp))
+            PebblePill(text = "Clear", onClick = { Logs.clear() }, icon = PebbleIcons.Trash)
+        }
+        Spacer(Modifier.height(10.dp))
+        PebbleCard {
+            Column(Modifier.padding(PebbleDim.cardPad)) {
+                if (lines.isEmpty()) {
+                    Text("Nothing yet.", style = PebbleType.body, color = pal.muted)
+                } else {
+                    lines.reversed().take(120).forEach { line ->
+                        Text(
+                            line,
+                            style = PebbleType.caption,
+                            color = pal.ink,
+                            modifier = Modifier.padding(vertical = 2.dp),
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -419,8 +708,10 @@ private fun DriveSection(toast: (String, ToastTone) -> Unit) {
     var connected by remember { mutableStateOf(Drive.connected(context)) }
 
     Column {
-        PebbleSectionLabel("Account")
-        PebbleCard {
+        PebbleGroup(
+            header = "Account",
+            footer = "Scope: drive.file — the app can only see and change files it created itself.",
+        ) {
             Column(Modifier.padding(PebbleDim.cardPad)) {
                 if (connected) {
                     Text("Signed in", style = PebbleType.row, color = pal.ink)
@@ -432,7 +723,7 @@ private fun DriveSection(toast: (String, ToastTone) -> Unit) {
                     Spacer(Modifier.height(12.dp))
                     PebbleSecondaryButton(
                         text = "Sign out",
-                        icon = PebbleIcons.Logout,
+                        icon = PebbleIcons.Lock,
                         onClick = {
                             Drive.signOut(context)
                             connected = false
@@ -518,213 +809,5 @@ private fun DriveSection(toast: (String, ToastTone) -> Unit) {
                 }
             }
         }
-        Spacer(Modifier.height(18.dp))
-        Text(
-            "Scope: drive.file — the app can only see and change files it created itself.",
-            style = PebbleType.caption,
-            color = pal.muted,
-        )
-    }
-}
-
-/* ------------------------------------------------------------------- downloads */
-
-@Composable
-private fun DownloadsSection() {
-    val pal = pebble
-    val partOptions = listOf(1, 4, 8, 16)
-    val concurrentOptions = listOf(1, 2, 3, 5)
-    val speedOptions = listOf(0, 512, 1024, 2048)
-
-    Column {
-        PebbleSectionLabel("Connections")
-        PebbleCard {
-            Column(Modifier.padding(PebbleDim.cardPad)) {
-                Text(
-                    "Parts per file",
-                    style = PebbleType.row,
-                    color = pal.ink,
-                )
-                Text(
-                    "One connection is the most reliable path. Several beat a host that throttles a single stream; hosts that refuse parts fall back on their own.",
-                    style = PebbleType.body,
-                    color = pal.muted,
-                )
-                Spacer(Modifier.height(10.dp))
-                PebbleSegmented(
-                    options = partOptions.map { if (it == 1) "1 (off)" else "$it" },
-                    selected = partOptions.indexOf(Prefs.parts).coerceAtLeast(0),
-                    onSelect = { Prefs.parts = partOptions[it] },
-                )
-                Spacer(Modifier.height(16.dp))
-                Text("Downloads at once", style = PebbleType.row, color = pal.ink)
-                Spacer(Modifier.height(10.dp))
-                PebbleSegmented(
-                    options = concurrentOptions.map { "$it" },
-                    selected = concurrentOptions.indexOf(Prefs.concurrent).coerceAtLeast(0),
-                    onSelect = { Prefs.concurrent = concurrentOptions[it] },
-                )
-            }
-        }
-        Spacer(Modifier.height(18.dp))
-
-        PebbleSectionLabel("Limits")
-        PebbleCard {
-            Column(Modifier.padding(PebbleDim.cardPad)) {
-                Text("Speed cap", style = PebbleType.row, color = pal.ink)
-                Spacer(Modifier.height(10.dp))
-                PebbleSegmented(
-                    options = speedOptions.map {
-                        when (it) {
-                            0 -> "Off"
-                            512 -> "512 KB"
-                            1024 -> "1 MB"
-                            else -> "2 MB"
-                        }
-                    },
-                    selected = speedOptions.indexOf(Prefs.speedKb).coerceAtLeast(0),
-                    onSelect = { Prefs.speedKb = speedOptions[it] },
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "Shared by every part of every download, so the total is what you set.",
-                    style = PebbleType.caption,
-                    color = pal.muted,
-                )
-            }
-            PebbleDivider()
-            PebbleToggleRow(
-                icon = PebbleIcons.Wifi,
-                title = "Wi-Fi only",
-                subtitle = "Refuses to download over mobile data, and says so on the row.",
-                checked = Prefs.wifiOnly,
-                onCheckedChange = { Prefs.wifiOnly = it },
-            )
-            PebbleDivider()
-            PebbleToggleRow(
-                icon = PebbleIcons.CheckCircle,
-                title = "Verify with SHA-256",
-                subtitle = "Hashes the finished file, so a corrupt download is provable.",
-                checked = Prefs.checksum,
-                onCheckedChange = { Prefs.checksum = it },
-            )
-        }
-    }
-}
-
-/* ----------------------------------------------------------------------- links */
-
-@Composable
-private fun LinksSection() {
-    val pal = pebble
-    Column {
-        PebbleSectionLabel("Opened links")
-        PebbleCard {
-            PebbleToggleRow(
-                icon = PebbleIcons.Link,
-                title = "Download as soon as a link opens Uplixa",
-                subtitle = "Off means the link is only filled into the field, and you press Download.",
-                checked = Prefs.autoLink,
-                onCheckedChange = { Prefs.autoLink = it },
-            )
-        }
-        Spacer(Modifier.height(12.dp))
-        Text(
-            "Uplixa declares the VIEW filters without autoVerify, so it is only ever a candidate in Android's chooser — never the silent handler of every link.",
-            style = PebbleType.caption,
-            color = pal.muted,
-        )
-    }
-}
-
-/* -------------------------------------------------------------------- activity */
-
-@Composable
-private fun ActivitySection(toast: (String, ToastTone) -> Unit) {
-    val context = LocalContext.current
-    val lines by Logs.lines.collectAsStateWithLifecycle()
-    val pal = pebble
-
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            PebbleSectionLabel("Log", Modifier.weight(1f))
-            PebblePill(
-                "Copy",
-                onClick = {
-                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                    clipboard?.setPrimaryClip(ClipData.newPlainText("Uplixa log", Logs.text()))
-                    toast("Log copied", ToastTone.Ok)
-                },
-                icon = PebbleIcons.ContentCopy,
-            )
-            Spacer(Modifier.width(8.dp))
-            PebblePill(
-                "Clear",
-                onClick = { Logs.clear() },
-                icon = PebbleIcons.Trash,
-            )
-        }
-        PebbleCard {
-            Column(Modifier.padding(PebbleDim.cardPad)) {
-                if (lines.isEmpty()) {
-                    Text("Nothing yet.", style = PebbleType.body, color = pal.muted)
-                } else {
-                    lines.reversed().take(120).forEach { line ->
-                        Text(
-                            line,
-                            style = PebbleType.caption,
-                            color = pal.ink,
-                            modifier = Modifier.padding(vertical = 2.dp),
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/* ----------------------------------------------------------------------- about */
-
-@Composable
-private fun AboutSection() {
-    val pal = pebble
-    Column {
-        PebbleSectionLabel("Uplixa M3e")
-        PebbleCard {
-            Column(Modifier.padding(PebbleDim.cardPad)) {
-                Text("Version ${BuildConfig.VERSION_NAME}", style = PebbleType.row, color = pal.ink)
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    "Upload to twelve free hosts, download straight from a link, and share from any app. " +
-                        "Built natively in Kotlin, drawn in Pebble's design language.",
-                    style = PebbleType.body,
-                    color = pal.muted,
-                )
-                Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PebbleBadge("Kotlin")
-                    PebbleBadge("Compose")
-                    PebbleBadge("No SDKs")
-                }
-            }
-        }
-        Spacer(Modifier.height(18.dp))
-        PebbleSectionLabel("Credits")
-        PebbleCard {
-            Column(Modifier.padding(PebbleDim.cardPad)) {
-                Text("Design language and icons: PebbleTube", style = PebbleType.body, color = pal.ink)
-                Text("Typeface: OneGit Sans", style = PebbleType.body, color = pal.ink)
-                Text("Icons: Material Symbols Rounded (Apache 2.0)", style = PebbleType.body, color = pal.ink)
-                Text("Licence: GPL-3.0", style = PebbleType.body, color = pal.ink)
-            }
-        }
-        Spacer(Modifier.height(18.dp))
-        Text(
-            "Sizes shown are decimal-free: 1 KB is 1024 bytes, the way Android counts them.",
-            style = PebbleType.caption,
-            color = pal.muted,
-        )
-        Spacer(Modifier.height(6.dp))
-        Text(Fmt.size(1_048_576), style = PebbleType.caption, color = pal.muted)
     }
 }

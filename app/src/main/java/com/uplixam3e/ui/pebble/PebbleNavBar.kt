@@ -1,6 +1,7 @@
 package com.uplixam3e.ui.pebble
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -30,6 +31,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -126,6 +128,14 @@ private fun RowScope.PebbleNavItem(
         tween(160),
         label = "navTint",
     )
+    val glyph by animateFloatAsState(
+        targetValue = if (selected) 1f else 0.92f,
+        animationSpec = androidx.compose.animation.core.spring(
+            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy,
+            stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
+        ),
+        label = "navGlyph",
+    )
     Box(
         modifier =
             Modifier
@@ -145,7 +155,12 @@ private fun RowScope.PebbleNavItem(
                 imageVector = tab.icon,
                 contentDescription = tab.label,
                 tint = tint,
-                modifier = Modifier.size(23.dp),
+                modifier = Modifier
+                    .size(23.dp)
+                    .graphicsLayer {
+                        scaleX = glyph
+                        scaleY = glyph
+                    },
             )
             Spacer(Modifier.height(2.dp))
             Text(
