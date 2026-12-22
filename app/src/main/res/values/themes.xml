@@ -9,4 +9,28 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
+
+    <!--
+        The share panel's window: transparent, undimmed, and with no content overlay of its own. The
+        sheet, the scrim and the motion all come from Compose, so this window only has to get out of
+        the way and let the app underneath show around the card.
+    -->
+    <style name="Theme.UplixaM3e.Panel" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowAnimationStyle">@style/PanelAnim</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+
+    <style name="PanelAnim" parent="@android:style/Animation.Dialog">
+        <item name="android:activityOpenEnterAnimation">@anim/panel_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/panel_hold</item>
+        <item name="android:activityCloseEnterAnimation">@anim/panel_hold</item>
+        <item name="android:activityCloseExitAnimation">@anim/panel_out</item>
+    </style>
 </resources>

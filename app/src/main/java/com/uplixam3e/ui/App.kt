@@ -21,9 +21,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uplixam3e.core.Prefs
-import com.uplixam3e.engine.PickedFile
-import com.uplixam3e.engine.UploadEngine
-import com.uplixam3e.net.Downloads
 import com.uplixam3e.ui.pebble.PebbleDim
 import com.uplixam3e.ui.pebble.PebbleIcons
 import com.uplixam3e.ui.pebble.PebbleNavBar
@@ -39,13 +36,6 @@ import com.uplixam3e.ui.screens.UploadScreen
 import com.uplixam3e.ui.theme.PaletteId
 import com.uplixam3e.ui.theme.ThemeMode
 import com.uplixam3e.ui.theme.UplixaTheme
-import kotlinx.coroutines.delay
-
-/** What another app handed the activity: files to upload, or a link to download. */
-data class IncomingShare(
-    val files: List<PickedFile>,
-    val link: String?,
-)
 
 /** The five pages, in the order the nav bar shows them. */
 enum class Tab(
@@ -72,10 +62,7 @@ private data class ToastMessage(
  * sliding the full width for a place you have already been reads as a mistake.
  */
 @Composable
-fun UplixaRoot(
-    incoming: IncomingShare?,
-    onIncomingHandled: () -> Unit,
-) {
+fun UplixaRoot() {
     // Collected so a change in Settings repaints the app, not just the settings page.
     val tick by Prefs.version.collectAsStateWithLifecycle()
 
@@ -97,31 +84,6 @@ fun UplixaRoot(
                 delay(2_600)
                 toast = null
             }
-        }
-
-        // A file shared in, or a host link opened, becomes work straight away.
-        LaunchedEffect(incoming) {
-            val share = incoming ?: return@LaunchedEffect
-            when {
-                share.files.isNotEmpty() -> {
-                    UploadEngine.add(share.files)
-                    tab = Tab.UPLOAD
-                    showToast(
-                        if (share.files.size == 1) "Uploading ${share.files.first().name}" else "Uploading ${share.files.size} files",
-                        ToastTone.Plain,
-                    )
-                }
-                !share.link.isNullOrBlank() -> {
-                    val link = share.link.orEmpty()
-                    draftLink = link
-                    tab = Tab.DOWNLOAD
-                    if (Prefs.autoLink) {
-                        Downloads.add(link, Prefs.token)
-                        showToast("Downloading that link", ToastTone.Plain)
-                    }
-                }
-            }
-            onIncomingHandled()
         }
 
         PebblePage {

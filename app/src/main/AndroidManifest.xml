@@ -43,18 +43,23 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
 
-            <!-- A file host link opens Uplixa. No autoVerify: the app is only ever a
-                 candidate in Android's chooser. -->
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="http" />
-                <data android:scheme="https" />
-            </intent-filter>
 
-            <!-- Share sheet: files to upload -->
+        <!--
+            Sharing a file from any app, or opening one of the hosts' links, opens this panel as a
+            sheet over whatever the user was doing — the full app never comes up for either. It has
+            no task affinity and stays out of Recents, so it behaves like an overlay, not a screen.
+        -->
+        <activity
+            android:name=".ui.panel.PanelActivity"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity=""
+            android:theme="@style/Theme.UplixaM3e.Panel">
+
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -64,6 +69,35 @@
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="*/*" />
+            </intent-filter>
+
+            <!-- Open With: the hosts Uplixa can download from. Not a verified app link and with no
+                 priority, so this is only ever a candidate: Android shows its chooser and the user
+                 decides, and can still set a default of their own. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="gofile.io" />
+                <data android:scheme="https" android:host="www.gofile.io" />
+                <data android:scheme="https" android:host="pixeldrain.com" />
+                <data android:scheme="https" android:host="www.pixeldrain.com" />
+                <data android:scheme="https" android:host="fileditch.com" />
+                <data android:scheme="https" android:host="www.fileditch.com" />
+                <data android:scheme="https" android:host="new.fileditch.com" />
+                <data android:scheme="https" android:host="send.cm" />
+                <data android:scheme="https" android:host="www.send.cm" />
+                <data android:scheme="https" android:host="temp.sh" />
+                <data android:scheme="https" android:host="file.io" />
+                <data android:scheme="https" android:host="www.file.io" />
+                <data android:scheme="https" android:host="buzzheavier.com" />
+                <data android:scheme="https" android:host="www.buzzheavier.com" />
+                <data android:scheme="https" android:host="filebin.net" />
+                <data android:scheme="https" android:host="vikingfile.com" />
+                <data android:scheme="https" android:host="www.vikingfile.com" />
+                <data android:scheme="https" android:host="wormhole.app" />
+                <data android:scheme="https" android:host="tmpfiles.org" />
+                <data android:scheme="https" android:host="www.tmpfiles.org" />
             </intent-filter>
         </activity>
 

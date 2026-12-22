@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The share panel rising: the sheet's own animation carries the card, this only fades the window
+     in so the app underneath is not wiped to white for a frame. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android"
+    android:interpolator="@android:interpolator/decelerate_cubic">
+    <alpha
+        android:duration="220"
+        android:fromAlpha="0.0"
+        android:toAlpha="1.0" />
+    <translate
+        android:duration="260"
+        android:fromYDelta="8%p"
+        android:toYDelta="0" />
+</set>
