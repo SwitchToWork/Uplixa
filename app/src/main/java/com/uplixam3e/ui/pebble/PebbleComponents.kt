@@ -20,6 +20,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -186,6 +187,7 @@ fun PebbleRoundButton(
     enabled: Boolean = true,
 ) {
     val pal = pebble
+    val interaction = remember { MutableInteractionSource() }
     val bg by animateColorAsState(if (filled) pal.accent else pal.card, tween(180), label = "roundBg")
     Box(
         modifier =
@@ -195,7 +197,13 @@ fun PebbleRoundButton(
                 .clip(CircleShape)
                 .background(bg)
                 .alpha(if (enabled) 1f else 0.45f)
-                .clickable(enabled = enabled, onClick = onClick),
+                .pressScale(interaction)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    enabled = enabled,
+                    onClick = onClick,
+                ),
         contentAlignment = Alignment.Center,
     ) {
         Icon(
@@ -368,6 +376,7 @@ fun PebblePill(
     icon: ImageVector? = null,
 ) {
     val pal = pebble
+    val interaction = remember { MutableInteractionSource() }
     val bg by animateColorAsState(if (selected) pal.accent else pal.chip, tween(180), label = "pillBg")
     val fg by animateColorAsState(if (selected) pal.onAccent else pal.ink, tween(180), label = "pillFg")
     Row(
@@ -375,7 +384,8 @@ fun PebblePill(
             modifier
                 .clip(RoundedCornerShape(PebbleDim.pill))
                 .background(bg)
-                .clickable(onClick = onClick)
+                .pressScale(interaction, pressed = 0.94f)
+                .clickable(interactionSource = interaction, indication = null, onClick = onClick)
                 .padding(horizontal = 15.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp),
@@ -486,13 +496,17 @@ fun PebbleNavRow(
     onLongClick: (() -> Unit)? = null,
 ) {
     val pal = pebble
+    val interaction = remember { MutableInteractionSource() }
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
+                .pressScale(interaction, pressed = 0.985f)
                 .then(
                     if (onClick != null || onLongClick != null) {
                         Modifier.combinedClickable(
+                            interactionSource = interaction,
+                            indication = null,
                             onClick = { onClick?.invoke() },
                             onLongClick = onLongClick,
                         )
@@ -592,6 +606,7 @@ fun PebblePrimaryButton(
     icon: ImageVector? = null,
 ) {
     val pal = pebble
+    val interaction = remember { MutableInteractionSource() }
     Row(
         modifier =
             modifier
@@ -599,7 +614,13 @@ fun PebblePrimaryButton(
                 .height(52.dp)
                 .clip(RoundedCornerShape(PebbleDim.pill))
                 .background(if (enabled) pal.accent else pal.hair)
-                .clickable(enabled = enabled, onClick = onClick),
+                .pressScale(interaction, pressed = 0.975f)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    enabled = enabled,
+                    onClick = onClick,
+                ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
@@ -626,13 +647,20 @@ fun PebbleSecondaryButton(
     icon: ImageVector? = null,
 ) {
     val pal = pebble
+    val interaction = remember { MutableInteractionSource() }
     Row(
         modifier =
             modifier
                 .height(48.dp)
                 .clip(RoundedCornerShape(PebbleDim.pill))
                 .background(pal.chip)
-                .clickable(enabled = enabled, onClick = onClick)
+                .pressScale(interaction)
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    enabled = enabled,
+                    onClick = onClick,
+                )
                 .padding(horizontal = 18.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -873,6 +901,33 @@ private fun Modifier.scaleBy(scale: Float): Modifier =
         scaleX = 0.92f + 0.08f * scale
         scaleY = 0.92f + 0.08f * scale
     }
+
+/**
+ * A tap that answers back: the control shrinks a little under the finger and springs back.
+ *
+ * It is one modifier rather than a state per screen, so a button, a chip and a row all press the
+ * same way — which is most of what makes a set of controls feel like one app.
+ */
+@Composable
+fun Modifier.pressScale(
+    interactionSource: MutableInteractionSource,
+    pressed: Float = 0.965f,
+): Modifier {
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (isPressed) pressed else 1f,
+        animationSpec =
+            androidx.compose.animation.core.spring(
+                dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy,
+                stiffness = androidx.compose.animation.core.Spring.StiffnessMedium,
+            ),
+        label = "press",
+    )
+    return this.graphicsLayer {
+        scaleX = scale
+        scaleY = scale
+    }
+}
 
 /** The transparent interaction source used by rows that draw their own press state. */
 @Composable

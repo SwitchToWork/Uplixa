@@ -33,6 +33,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.uplixam3e.ui.theme.PebbleType
@@ -118,6 +120,8 @@ private fun RowScope.PebbleNavItem(
     onClick: () -> Unit,
 ) {
     val pal = pebble
+    val haptics = LocalHapticFeedback.current
+    val interaction = remember { MutableInteractionSource() }
     val fill by animateColorAsState(
         if (selected) pal.soft else Color.Transparent,
         tween(160),
@@ -143,10 +147,14 @@ private fun RowScope.PebbleNavItem(
                 .height(54.dp)
                 .clip(RoundedCornerShape(PebbleDim.pill))
                 .background(fill)
+                .pressScale(interaction, pressed = 0.94f)
                 .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
+                    interactionSource = interaction,
                     indication = null,
-                    onClick = onClick,
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onClick()
+                    },
                 ),
         contentAlignment = Alignment.Center,
     ) {

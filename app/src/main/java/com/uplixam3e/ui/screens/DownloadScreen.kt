@@ -2,6 +2,7 @@ package com.uplixam3e.ui.screens
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -228,7 +229,11 @@ private fun TaskCard(
 ) {
     val pal = pebble
     PebbleCard {
-        Column(Modifier.padding(horizontal = PebbleDim.cardPad, vertical = 14.dp)) {
+        Column(
+            Modifier
+                .animateContentSize()
+                .padding(horizontal = PebbleDim.cardPad, vertical = 14.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 KindTile(Fmt.kindOf(task.name, task.mime))
                 Spacer(Modifier.width(12.dp))

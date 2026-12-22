@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.compose.animation.animateContentSize
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -387,7 +388,11 @@ private fun JobCard(
 ) {
     val pal = pebble
     PebbleCard {
-        Column(Modifier.padding(horizontal = PebbleDim.cardPad, vertical = 14.dp)) {
+        Column(
+            Modifier
+                .animateContentSize()
+                .padding(horizontal = PebbleDim.cardPad, vertical = 14.dp),
+        ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 KindTile(Fmt.kindOf(job.name, job.mime))
                 Spacer(Modifier.width(12.dp))

@@ -1,6 +1,9 @@
 package com.uplixam3e.ui
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -25,6 +28,8 @@ import com.uplixam3e.core.Prefs
 import com.uplixam3e.ui.pebble.PebbleDim
 import com.uplixam3e.ui.pebble.PebbleIcons
 import com.uplixam3e.ui.pebble.PebbleNavBar
+import com.uplixam3e.ui.pebble.LocalOverlayState
+import com.uplixam3e.ui.pebble.OverlayState
 import com.uplixam3e.ui.pebble.PebblePage
 import com.uplixam3e.ui.pebble.PebbleTab
 import com.uplixam3e.ui.pebble.PebbleToast
@@ -74,6 +79,7 @@ fun UplixaRoot() {
         mode = ThemeMode.fromKey(look.mode),
         accentKey = look.accent,
     ) {
+        val overlay = remember { OverlayState() }
         var tab by remember { mutableStateOf(Tab.UPLOAD) }
         var draftLink by remember { mutableStateOf("") }
         var toast by remember { mutableStateOf<ToastMessage?>(null) }
@@ -89,51 +95,61 @@ fun UplixaRoot() {
             }
         }
 
-        PebblePage {
-            Box(Modifier.fillMaxSize()) {
-                AnimatedContent(
-                    targetState = tab,
-                    transitionSpec = {
-                        fadeIn(tween(220)) togetherWith fadeOut(tween(120))
-                    },
-                    label = "tab",
-                    // The page's wash runs under the status bar; the content starts below it, so no
-                    // title ever sits under the clock.
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .statusBarsPadding(),
-                ) { current ->
-                    when (current) {
-                        Tab.UPLOAD -> UploadScreen(toast = showToast)
-                        Tab.FILES -> FilesScreen(toast = showToast)
-                        Tab.LINKS -> LinksScreen(toast = showToast)
-                        Tab.DOWNLOAD -> DownloadScreen(
-                            toast = showToast,
-                            draftLink = draftLink,
-                            onDraftConsumed = { draftLink = "" },
-                        )
-                        Tab.SETTINGS -> SettingsScreen(toast = showToast)
-                    }
-                }
-
-                PebbleNavBar(
-                    tabs = Tab.entries.map { PebbleTab(icon = it.icon, label = it.label) },
-                    selected = tab.ordinal,
-                    onSelect = { index -> tab = Tab.entries[index] },
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
-
-                toast?.let { message ->
-                    PebbleToast(
-                        text = message.text,
-                        tone = message.tone,
+        androidx.compose.runtime.CompositionLocalProvider(LocalOverlayState provides overlay) {
+            PebblePage {
+                Box(Modifier.fillMaxSize()) {
+                    AnimatedContent(
+                        targetState = tab,
+                        transitionSpec = {
+                            fadeIn(tween(220)) togetherWith fadeOut(tween(120))
+                        },
+                        label = "tab",
+                        // The page's wash runs under the status bar; the content starts below it, so
+                        // no title ever sits under the clock.
                         modifier =
                             Modifier
-                                .align(Alignment.BottomCenter)
-                                .systemBarsPadding()
-                                .padding(bottom = PebbleDim.navClearance),
-                    )
+                                .fillMaxSize()
+                                .statusBarsPadding(),
+                    ) { current ->
+                        when (current) {
+                            Tab.UPLOAD -> UploadScreen(toast = showToast)
+                            Tab.FILES -> FilesScreen(toast = showToast)
+                            Tab.LINKS -> LinksScreen(toast = showToast)
+                            Tab.DOWNLOAD -> DownloadScreen(
+                                toast = showToast,
+                                draftLink = draftLink,
+                                onDraftConsumed = { draftLink = "" },
+                            )
+                            Tab.SETTINGS -> SettingsScreen(toast = showToast)
+                        }
+                    }
+
+                    // The bar belongs to the page: while a sheet or picker is open it steps aside,
+                    // and comes back the moment the last one closes.
+                    AnimatedVisibility(
+                        visible = !overlay.open,
+                        enter = slideInVertically(tween(220)) { height -> height } + fadeIn(tween(160)),
+                        exit = slideOutVertically(tween(180)) { height -> height } + fadeOut(tween(120)),
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                    ) {
+                        PebbleNavBar(
+                            tabs = Tab.entries.map { PebbleTab(icon = it.icon, label = it.label) },
+                            selected = tab.ordinal,
+                            onSelect = { index -> tab = Tab.entries[index] },
+                        )
+                    }
+
+                    toast?.let { message ->
+                        PebbleToast(
+                            text = message.text,
+                            tone = message.tone,
+                            modifier =
+                                Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .systemBarsPadding()
+                                    .padding(bottom = PebbleDim.navClearance),
+                        )
+                    }
                 }
             }
         }

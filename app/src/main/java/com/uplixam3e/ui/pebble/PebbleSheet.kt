@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -69,10 +70,13 @@ fun PebbleSheet(
         }
     }
 
+    // The nav bar is part of the page, not of the sheet: while this is on screen the bar slides away.
+    OverlayScope()
+
     LaunchedEffect(Unit) { progress.animateTo(0f, NavigationMotion.Sheet) }
     BackHandler(enabled = true) { close() }
 
-    Box(modifier.fillMaxSize()) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize()) {
         // The scrim darkens; it does not lighten. Using ink here turned a black page grey in dark
         // palettes, which read as the theme not applying at all.
         val scrimAlpha = (1f - progress.value) * if (pal.dark) 0.62f else 0.45f
@@ -107,6 +111,7 @@ fun PebbleSheet(
                             onDragCancel = { dragPx = 0f },
                         )
                     }
+                    .heightIn(max = maxHeight * 0.92f)
                     .clip(RoundedCornerShape(topStart = PebbleDim.card, topEnd = PebbleDim.card))
                     .background(pal.card)
                     .padding(bottom = 10.dp),
