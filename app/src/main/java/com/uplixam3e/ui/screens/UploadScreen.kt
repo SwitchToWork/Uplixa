@@ -10,6 +10,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -101,9 +104,10 @@ fun UploadScreen(toast: (String, ToastTone) -> Unit) {
     val active = jobs.count { it.status == UploadStatus.UPLOADING || it.status == UploadStatus.QUEUED }
     val done = jobs.count { it.status == UploadStatus.DONE }
 
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(bottom = PebbleDim.navClearance),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = PebbleDim.navClearance + 104.dp),
     ) {
         item {
             PebbleTopBar(
@@ -128,22 +132,6 @@ fun UploadScreen(toast: (String, ToastTone) -> Unit) {
                     host = host,
                     onChoose = { showHosts = true },
                     onKey = { showKey = true },
-                )
-                Spacer(Modifier.height(14.dp))
-                PebblePrimaryButton(
-                    text = "Choose a file",
-                    icon = PebbleIcons.AddCircle,
-                    onClick = { picker.launch(arrayOf("*/*")) },
-                )
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = if (host.needsKey && Prefs.token.isBlank()) {
-                        "${host.name} needs an API key before it will take a file."
-                    } else {
-                        "Files stream from the picker straight to ${host.name} — nothing is copied first."
-                    },
-                    style = PebbleType.caption,
-                    color = pebble.muted,
                 )
                 Spacer(Modifier.height(18.dp))
             }
@@ -197,6 +185,46 @@ fun UploadScreen(toast: (String, ToastTone) -> Unit) {
                 }
             }
         }
+    }
+
+    // Pinned to the foot of the page, above the nav bar: the one thing this page is for is always
+    // under the thumb, however far the queue has been scrolled.
+    Column(
+        Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .padding(bottom = PebbleDim.navClearance),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(28.dp)
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Transparent, pebble.bg),
+                    ),
+                ),
+        )
+        Column(Modifier.background(pebble.bg).padding(horizontal = PebbleDim.gutter)) {
+            Text(
+                text = if (host.needsKey && Prefs.token.isBlank()) {
+                    "${host.name} needs an API key before it will take a file."
+                } else {
+                    "Streams straight to ${host.name} — nothing is copied first."
+                },
+                style = PebbleType.caption,
+                color = pebble.muted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.height(8.dp))
+            PebblePrimaryButton(
+                text = "Choose a file",
+                icon = PebbleIcons.AddCircle,
+                onClick = { picker.launch(arrayOf("*/*")) },
+            )
+        }
+    }
     }
 
     if (showHosts) {

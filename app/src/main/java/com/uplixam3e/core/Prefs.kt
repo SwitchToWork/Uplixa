@@ -101,6 +101,18 @@ object Prefs {
             bump()
         }
 
+    /**
+     * Where the host strip sits in the share panel: at the top, or at the foot under the buttons.
+     *
+     * "bottom" is the default because the panel is used one-handed: the thumb is already there.
+     */
+    var panelHostsBottom: Boolean
+        get() = sp.getBoolean("panelHostsBottom", true)
+        set(value) {
+            sp.edit().putBoolean("panelHostsBottom", value).apply()
+            bump()
+        }
+
     /** Copy a finished upload's link to the clipboard without being asked. */
     var autoCopy: Boolean
         get() = sp.getBoolean("autoCopy", true)

@@ -134,7 +134,7 @@ fun PebbleTopBar(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(start = PebbleDim.gutter, end = PebbleDim.gutter, top = 10.dp, bottom = 14.dp),
+                .padding(start = PebbleDim.gutter, end = PebbleDim.gutter, top = 10.dp, bottom = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {
@@ -182,7 +182,7 @@ fun PebbleRoundButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     filled: Boolean = false,
-    size: Dp = 44.dp,
+    size: Dp = 46.dp,
     iconSize: Dp = 20.dp,
     enabled: Boolean = true,
 ) {
@@ -351,7 +351,7 @@ fun PebbleSegmented(
                         .clip(RoundedCornerShape(PebbleDim.pill))
                         .background(bg)
                         .clickable { onSelect(index) }
-                        .padding(horizontal = if (even) 10.dp else 16.dp, vertical = 9.dp),
+                        .padding(horizontal = if (even) 10.dp else 18.dp, vertical = 12.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -386,7 +386,7 @@ fun PebblePill(
                 .background(bg)
                 .pressScale(interaction, pressed = 0.94f)
                 .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-                .padding(horizontal = 15.dp, vertical = 9.dp),
+                .padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
@@ -459,7 +459,7 @@ fun PebbleToggleRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(horizontal = PebbleDim.cardPad, vertical = 13.dp)
+                .padding(horizontal = PebbleDim.cardPad, vertical = 15.dp)
                 .alpha(if (enabled) 1f else 0.45f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -514,7 +514,7 @@ fun PebbleNavRow(
                         Modifier
                     },
                 )
-                .padding(horizontal = PebbleDim.cardPad, vertical = 13.dp),
+                .padding(horizontal = PebbleDim.cardPad, vertical = 15.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when {
@@ -611,7 +611,7 @@ fun PebblePrimaryButton(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(52.dp)
+                .height(56.dp)
                 .clip(RoundedCornerShape(PebbleDim.pill))
                 .background(if (enabled) pal.accent else pal.hair)
                 .pressScale(interaction, pressed = 0.975f)
@@ -630,7 +630,7 @@ fun PebblePrimaryButton(
         }
         Text(
             text = text,
-            style = PebbleType.pill,
+            style = PebbleType.pill.copy(fontSize = 15.sp),
             color = if (enabled) pal.onAccent else pal.muted,
             maxLines = 1,
         )
@@ -651,7 +651,7 @@ fun PebbleSecondaryButton(
     Row(
         modifier =
             modifier
-                .height(48.dp)
+                .height(52.dp)
                 .clip(RoundedCornerShape(PebbleDim.pill))
                 .background(pal.chip)
                 .pressScale(interaction)

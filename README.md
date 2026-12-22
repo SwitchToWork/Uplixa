@@ -3,7 +3,7 @@
 Upload to twelve free hosts, download straight from a link, and share from any app —
 as a native Kotlin app, drawn in PebbleTube's design language.
 
-**Package:** `com.uplixam3e` · **Version:** 1.1.2 · **Licence:** GPL-3.0
+**Package:** `com.uplixam3e` · **Version:** 1.2.0 · **Licence:** GPL-3.0
 
 This is a full rewrite of [Uplixa](https://github.com/SwitchToWork/Uplixa) 3.6.1, which was a Java
 app with a WebView for its interface. Every screen here is Compose, and every transfer engine is

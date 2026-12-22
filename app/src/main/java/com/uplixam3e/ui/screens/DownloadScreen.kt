@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -87,9 +89,10 @@ fun DownloadScreen(
     val finished = tasks.filter { it.finished }
     val speed = tasks.sumOf { if (it.status == DownloadStatus.RUNNING) it.speed else 0L }
 
+    Box(Modifier.fillMaxSize()) {
     LazyColumn(
-        modifier = Modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(bottom = PebbleDim.navClearance),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = PebbleDim.navClearance + 140.dp),
     ) {
         item {
             PebbleTopBar(
@@ -110,50 +113,6 @@ fun DownloadScreen(
                     }
                 },
             )
-        }
-
-        item {
-            Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
-                PebbleTextField(
-                    value = input,
-                    onValueChange = { input = it },
-                    placeholder = "Paste a link (GoFile, Pixeldrain, temp.sh…)",
-                    leading = PebbleIcons.Link,
-                    onSubmit = {
-                        val link = input.trim()
-                        if (link.isEmpty()) {
-                            toast("Paste a link first", ToastTone.Bad)
-                        } else {
-                            Downloads.add(link, Prefs.token)
-                            input = ""
-                            toast("Queued that link", ToastTone.Plain)
-                        }
-                    },
-                )
-                Spacer(Modifier.height(10.dp))
-                PebblePrimaryButton(
-                    text = "Download",
-                    icon = PebbleIcons.Download,
-                    onClick = {
-                        val link = input.trim()
-                        if (link.isEmpty()) {
-                            toast("Paste a link first", ToastTone.Bad)
-                        } else {
-                            Downloads.add(link, Prefs.token)
-                            input = ""
-                            toast("Queued that link", ToastTone.Plain)
-                        }
-                    },
-                )
-                Spacer(Modifier.height(10.dp))
-                Text(
-                    text = "${Prefs.parts} connection(s) per file · ${Prefs.concurrent} at a time · " +
-                        if (Prefs.speedKb > 0) "capped at ${Prefs.speedKb} KB/s" else "no speed cap",
-                    style = PebbleType.caption,
-                    color = pebble.muted,
-                )
-                Spacer(Modifier.height(18.dp))
-            }
         }
 
         item {
@@ -214,6 +173,48 @@ fun DownloadScreen(
                 }
             }
         }
+    }
+
+    // The field and the one button, at the foot of the page: pasting a link is a thumb job, not a
+    // reach to the top of the screen.
+    val start: () -> Unit = {
+        val link = input.trim()
+        if (link.isEmpty()) {
+            toast("Paste a link first", ToastTone.Bad)
+        } else {
+            Downloads.add(link, Prefs.token)
+            input = ""
+            toast("Queued that link", ToastTone.Plain)
+        }
+    }
+    Column(
+        Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .padding(bottom = PebbleDim.navClearance)
+            .background(pebble.bg)
+            .padding(horizontal = PebbleDim.gutter)
+            .imePadding(),
+    ) {
+        Text(
+            text = "${Prefs.parts} connection(s) per file · ${Prefs.concurrent} at a time · " +
+                if (Prefs.speedKb > 0) "capped at ${Prefs.speedKb} KB/s" else "no speed cap",
+            style = PebbleType.caption,
+            color = pebble.muted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(8.dp))
+        PebbleTextField(
+            value = input,
+            onValueChange = { input = it },
+            placeholder = "Paste a link (GoFile, Pixeldrain, temp.sh…)",
+            leading = PebbleIcons.Link,
+            onSubmit = start,
+        )
+        Spacer(Modifier.height(8.dp))
+        PebblePrimaryButton(text = "Download", icon = PebbleIcons.Download, onClick = start)
+    }
     }
 }
 

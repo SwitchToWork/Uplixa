@@ -97,7 +97,7 @@ fun PebbleNavBar(
                 .fillMaxWidth()
                 .navigationBarsPadding()
                 .padding(horizontal = PebbleDim.gutter, vertical = 8.dp)
-                .height(66.dp)
+                .height(70.dp)
                 .pebbleGlass(tint = pal.card, border = pal.hair)
                 .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -144,7 +144,7 @@ private fun RowScope.PebbleNavItem(
         modifier =
             Modifier
                 .weight(1f)
-                .height(54.dp)
+                .height(58.dp)
                 .clip(RoundedCornerShape(PebbleDim.pill))
                 .background(fill)
                 .pressScale(interaction, pressed = 0.94f)
@@ -164,7 +164,7 @@ private fun RowScope.PebbleNavItem(
                 contentDescription = tab.label,
                 tint = tint,
                 modifier = Modifier
-                    .size(23.dp)
+                    .size(24.dp)
                     .graphicsLayer {
                         scaleX = glyph
                         scaleY = glyph

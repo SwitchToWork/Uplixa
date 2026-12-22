@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,7 +24,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
@@ -37,6 +42,7 @@ import com.uplixam3e.engine.UploadStatus
 import com.uplixam3e.net.DownloadStatus
 import com.uplixam3e.net.DownloadTask
 import com.uplixam3e.net.Downloads
+import com.uplixam3e.net.Host
 import com.uplixam3e.net.Providers
 import com.uplixam3e.ui.pebble.PebbleBadge
 import com.uplixam3e.ui.pebble.PebbleDim
@@ -119,7 +125,18 @@ fun PanelScreen(
                         iconSize = 18.dp,
                     )
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(10.dp))
+
+                // The hosts, always one thumb away: at the top when the panel is read from the top,
+                // at the foot when it is used one-handed (the default).
+                if (!Prefs.panelHostsBottom && uploads.isNotEmpty()) {
+                    HostStrip(
+                        selected = uploads.first().provider,
+                        onPick = { host -> pickHost(host, toast) },
+                        onFlip = { Prefs.panelHostsBottom = true },
+                    )
+                    Spacer(Modifier.height(10.dp))
+                }
 
                 when {
                     uploads.isNotEmpty() -> UploadBody(
@@ -148,6 +165,15 @@ fun PanelScreen(
                         "Share a file into Uplixa, or open a link from a supported host.",
                         style = PebbleType.body,
                         color = pebble.muted,
+                    )
+                }
+
+                if (Prefs.panelHostsBottom && uploads.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
+                    HostStrip(
+                        selected = uploads.first().provider,
+                        onPick = { host -> pickHost(host, toast) },
+                        onFlip = { Prefs.panelHostsBottom = false },
                     )
                 }
 
@@ -180,6 +206,72 @@ fun PanelScreen(
     }
 }
 
+/* --------------------------------------------------------------------- hosts */
+
+/**
+ * Every host, in one scrolling row.
+ *
+ * The panel used to be a dead end: whatever host was chosen in Settings took the file, and changing
+ * it meant leaving the sheet. Now the whole catalogue is here, one tap each, and the row can be
+ * flipped to the foot of the panel for a thumb.
+ */
+@Composable
+private fun HostStrip(
+    selected: String,
+    onPick: (Host) -> Unit,
+    onFlip: () -> Unit,
+) {
+    val pal = pebble
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        LazyRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            items(Providers.all, key = { it.id }) { host ->
+                val on = host.id == selected
+                Row(
+                    modifier =
+                        Modifier
+                            .clip(RoundedCornerShape(PebbleDim.pill))
+                            .background(if (on) pal.accent else pal.chip)
+                            .clickable { onPick(host) }
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                ) {
+                    if (on) {
+                        Icon(PebbleIcons.Check, null, tint = pal.onAccent, modifier = Modifier.size(15.dp))
+                    }
+                    Text(
+                        host.name,
+                        style = PebbleType.pill,
+                        color = if (on) pal.onAccent else pal.ink,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.width(8.dp))
+        PebbleRoundButton(
+            icon = PebbleIcons.SwapVert,
+            description = "Move the host row to the other end of the panel",
+            onClick = onFlip,
+            size = 40.dp,
+            iconSize = 18.dp,
+        )
+    }
+}
+
+/** Choosing a host in the panel changes it for the app too, and moves anything still queued. */
+private fun pickHost(
+    host: Host,
+    toast: (String, ToastTone) -> Unit,
+) {
+    Prefs.provider = host.id
+    UploadEngine.retargetQueued(host.id)
+    toast("Sending to ${host.name}", ToastTone.Ok)
+}
+
 /* -------------------------------------------------------------------- uploads */
 
 @Composable
@@ -200,7 +292,7 @@ private fun UploadBody(
         color = pal.muted,
     )
     Spacer(Modifier.height(10.dp))
-    LazyColumn(Modifier.heightIn(max = 320.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    LazyColumn(Modifier.heightIn(max = 268.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         items(uploads, key = { it.id }) { job ->
             Column(
                 Modifier

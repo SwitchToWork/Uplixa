@@ -103,18 +103,7 @@ fun FilesScreen(toast: (String, ToastTone) -> Unit) {
                 }
             },
         )
-        Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
-            PebbleSegmented(
-                options = MediaKind.entries.map { it.label },
-                selected = kind.ordinal,
-                onSelect = { index ->
-                    kind = MediaKind.entries[index]
-                    allowed = hasMediaPermission(context, kind)
-                },
-            )
-            Spacer(Modifier.height(14.dp))
-        }
-
+        Box(Modifier.weight(1f)) {
         when {
             loading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { PebbleSpinner(size = 28.dp) }
             !allowed -> PebbleEmptyState(
@@ -138,7 +127,7 @@ fun FilesScreen(toast: (String, ToastTone) -> Unit) {
             )
             else -> LazyVerticalGrid(
                 columns = GridCells.Fixed(3),
-                contentPadding = PaddingValues(start = PebbleDim.gutter, end = PebbleDim.gutter, bottom = PebbleDim.navClearance),
+                contentPadding = PaddingValues(start = PebbleDim.gutter, end = PebbleDim.gutter, bottom = PebbleDim.navClearance + 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
                 modifier = Modifier.fillMaxSize(),
@@ -154,6 +143,25 @@ fun FilesScreen(toast: (String, ToastTone) -> Unit) {
                     )
                 }
             }
+        }
+        }
+
+        // The categories live at the foot of the page, where a thumb can reach them.
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(bottom = PebbleDim.navClearance)
+                .background(pebble.bg)
+                .padding(horizontal = PebbleDim.gutter),
+        ) {
+            PebbleSegmented(
+                options = MediaKind.entries.map { it.label },
+                selected = kind.ordinal,
+                onSelect = { index ->
+                    kind = MediaKind.entries[index]
+                    allowed = hasMediaPermission(context, kind)
+                },
+            )
         }
     }
 }

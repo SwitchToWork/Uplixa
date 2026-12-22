@@ -546,6 +546,20 @@ private fun UploadsSection(toast: (String, ToastTone) -> Unit) {
         }
         Spacer(Modifier.height(16.dp))
 
+        PebbleGroup(
+            header = "Share panel",
+            footer = "The panel opens over whatever app you shared from. Its host row can sit at either end.",
+        ) {
+            PebbleToggleRow(
+                icon = PebbleIcons.SwapVert,
+                title = "Host row at the foot of the panel",
+                subtitle = "On puts every host under your thumb; off puts it under the title.",
+                checked = Prefs.panelHostsBottom,
+                onCheckedChange = { Prefs.panelHostsBottom = it },
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+
         PebbleGroup(header = "Behaviour") {
             PebbleToggleRow(
                 icon = PebbleIcons.ContentCopy,

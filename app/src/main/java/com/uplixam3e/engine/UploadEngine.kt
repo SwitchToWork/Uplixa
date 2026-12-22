@@ -112,6 +112,29 @@ object UploadEngine {
         return added
     }
 
+    /**
+     * Moves every upload that has not started yet onto [hostId].
+     *
+     * The panel's host strip has to mean something: switching it while a file is still queued should
+     * send that file to the host you just chose. Anything already uploading keeps the host it
+     * started on — a half-sent body cannot be moved.
+     */
+    fun retargetQueued(hostId: String) {
+        var moved = 0
+        _jobs.value = _jobs.value.map { job ->
+            if (job.status == UploadStatus.QUEUED && job.provider != hostId) {
+                moved += 1
+                job.copy(provider = hostId)
+            } else {
+                job
+            }
+        }
+        if (moved > 0) {
+            Logs.add("upload", "re-targeted $moved queued upload(s) to ${Providers.nameOf(hostId)}")
+            notifyActivity()
+        }
+    }
+
     fun cancel(id: String) {
         cancelled[id]?.set(true)
         jobsById[id]?.cancel()
