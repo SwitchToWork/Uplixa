@@ -17,13 +17,15 @@ enum class LauncherIcon(
     val label: String,
     val alias: String,
     val field: String,
+    /** True when the field is dark and the glyph has to be drawn in cream. */
+    val lightGlyph: Boolean = false,
 ) {
     LIGHT("light", "Light", "IconLight", "#A8C97D"),
     SNOW("snow", "Snow", "IconSnow", "#F2F5EA"),
-    VIVID("vivid", "Vivid", "IconVivid", "#4C6B2F"),
-    CARBON("carbon", "Carbon", "IconCarbon", "#272B23"),
-    MIDNIGHT("midnight", "Midnight", "IconMidnight", "#10131A"),
-    BLACK("black", "Black", "IconBlack", "#000000"),
+    VIVID("vivid", "Vivid", "IconVivid", "#4C6B2F", lightGlyph = true),
+    CARBON("carbon", "Carbon", "IconCarbon", "#272B23", lightGlyph = true),
+    MIDNIGHT("midnight", "Midnight", "IconMidnight", "#10131A", lightGlyph = true),
+    BLACK("black", "Black", "IconBlack", "#000000", lightGlyph = true),
     ;
 
     companion object {

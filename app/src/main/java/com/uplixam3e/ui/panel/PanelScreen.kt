@@ -6,6 +6,14 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
+import kotlin.math.roundToInt
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -85,6 +94,7 @@ import kotlinx.coroutines.delay
 @Composable
 fun PanelScreen(
     request: PanelRequest,
+    onIds: (List<String>) -> Unit,
     onStartDownload: (String) -> Unit,
     onOpenApp: () -> Unit,
     onDismiss: () -> Unit,
@@ -128,8 +138,8 @@ fun PanelScreen(
                 // The hosts, at the top when the panel is read from the top.
                 if (!Prefs.panelHostsBottom && uploads.isNotEmpty()) {
                     HostStrip(
-                        selected = uploads.first().provider,
-                        onPick = { host -> pickHost(host, say) },
+                        selected = Prefs.provider,
+                        onPick = { host -> pickHost(host, uploads, say, onIds) },
                         onFlip = { Prefs.panelHostsBottom = true },
                     )
                     Spacer(Modifier.height(14.dp))
@@ -166,8 +176,8 @@ fun PanelScreen(
                 if (Prefs.panelHostsBottom && uploads.isNotEmpty()) {
                     Spacer(Modifier.height(16.dp))
                     HostStrip(
-                        selected = uploads.first().provider,
-                        onPick = { host -> pickHost(host, say) },
+                        selected = Prefs.provider,
+                        onPick = { host -> pickHost(host, uploads, say, onIds) },
                         onFlip = { Prefs.panelHostsBottom = false },
                     )
                 }
@@ -272,10 +282,16 @@ private fun DriveNote(onOpenApp: () -> Unit) {
 /* --------------------------------------------------------------------- hosts */
 
 /**
- * Every host, in one scrolling row of large chips.
+ * Every host, in one scrolling row, in the order the user arranged.
  *
- * The chosen one is filled with the accent and springs a little larger; the rest sit quiet in the
- * panel colour. The button on the end moves the whole row to the other end of the sheet.
+ * The row is live: the chosen host is filled with the accent, long-pressing any chip and dragging it
+ * moves it past its neighbour, and the order is stored, so the host someone uses most is the one
+ * under their thumb next time.
+ *
+ * Choosing a host does three different things depending on what is in flight, because those are
+ * three different situations: a queued file is moved, a finished one is sent again to the new host
+ * (its old link belongs to the old host and cannot change), and a file already uploading is left
+ * alone.
  */
 @Composable
 private fun HostStrip(
@@ -284,15 +300,21 @@ private fun HostStrip(
     onFlip: () -> Unit,
 ) {
     val pal = pebble
+    val hosts = Providers.ordered()
+    val density = LocalDensity.current
+    val swapDistance = with(density) { 76.dp.toPx() }
+
     Row(verticalAlignment = Alignment.CenterVertically) {
         LazyRow(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            items(Providers.all, key = { it.id }) { host ->
+            itemsIndexed(hosts, key = { _, host -> host.id }) { index, host ->
                 val on = host.id == selected
+                var dragX by remember(host.id) { mutableFloatStateOf(0f) }
+                var dragging by remember(host.id) { mutableStateOf(false) }
                 val scale by animateFloatAsState(
-                    targetValue = if (on) 1f else 0.96f,
+                    targetValue = if (dragging) 1.08f else if (on) 1f else 0.96f,
                     animationSpec =
                         spring(
                             dampingRatio = Spring.DampingRatioMediumBouncy,
@@ -303,14 +325,41 @@ private fun HostStrip(
                 Row(
                     modifier =
                         Modifier
-                            .height(46.dp)
+                            .offset { IntOffset(dragX.roundToInt(), 0) }
                             .graphicsLayer {
                                 scaleX = scale
                                 scaleY = scale
+                                shadowElevation = if (dragging) 12f else 0f
                             }
+                            .height(46.dp)
                             .clip(RoundedCornerShape(PebbleDim.pill))
                             .background(if (on) pal.accent else pal.chip)
                             .clickable { onPick(host) }
+                            // Long-press, then drag: the row rearranges under the finger.
+                            .pointerInput(host.id, hosts) {
+                                detectDragGesturesAfterLongPress(
+                                    onDragStart = { dragging = true },
+                                    onDragEnd = {
+                                        dragging = false
+                                        dragX = 0f
+                                    },
+                                    onDragCancel = {
+                                        dragging = false
+                                        dragX = 0f
+                                    },
+                                    onDrag = { change, amount ->
+                                        change.consume()
+                                        dragX += amount.x
+                                        if (dragX > swapDistance && index < hosts.lastIndex) {
+                                            Providers.moveHost(index, index + 1)
+                                            dragX -= swapDistance
+                                        } else if (dragX < -swapDistance && index > 0) {
+                                            Providers.moveHost(index, index - 1)
+                                            dragX += swapDistance
+                                        }
+                                    },
+                                )
+                            }
                             .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
@@ -338,14 +387,34 @@ private fun HostStrip(
     }
 }
 
-/** Choosing a host in the panel changes it for the app too, and moves anything still queued. */
+/**
+ * Choosing a host in the panel.
+ *
+ * A queued upload is re-targeted; one that has finished is sent again, because its link belongs to
+ * the host that produced it and cannot be rewritten; one already uploading keeps its host.
+ */
 private fun pickHost(
     host: Host,
+    uploads: List<UploadJob>,
     toast: (String, ToastTone) -> Unit,
+    onIds: (List<String>) -> Unit,
 ) {
     Prefs.provider = host.id
     UploadEngine.retargetQueued(host.id)
-    toast("Sending to ${host.name}", ToastTone.Ok)
+
+    val finished = uploads.filter { it.status == UploadStatus.DONE }
+    if (finished.isEmpty()) {
+        toast("Sending to ${host.name}", ToastTone.Ok)
+        return
+    }
+    val again =
+        UploadEngine.add(
+            finished.map { job ->
+                com.uplixam3e.engine.PickedFile(job.uri, job.name, job.size, job.mime)
+            },
+        )
+    onIds(again.map { it.id })
+    toast("Sending ${again.size} file(s) again to ${host.name}", ToastTone.Ok)
 }
 
 /* -------------------------------------------------------------------- uploads */

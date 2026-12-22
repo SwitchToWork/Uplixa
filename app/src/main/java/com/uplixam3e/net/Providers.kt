@@ -1,5 +1,8 @@
 package com.uplixam3e.net
 
+import com.uplixam3e.core.Logs
+import com.uplixam3e.core.Prefs
+
 /**
  * The free upload hosts, and how each one wants a file.
  *
@@ -179,6 +182,34 @@ object Providers {
         get() = all.groupBy { it.category }.toList()
 
     fun get(id: String?): Host? = all.firstOrNull { it.id == id }
+
+    /**
+     * The hosts in the order the user arranged them.
+     *
+     * Ids that are no longer in the catalogue are dropped, and any host the stored order does not
+     * mention is appended in catalogue order — so a build that adds a host does not hide it.
+     */
+    fun ordered(): List<Host> {
+        val saved = Prefs.hostOrder.split(',').map { it.trim() }.filter { it.isNotEmpty() }
+        if (saved.isEmpty()) return all
+        val byId = all.associateBy { it.id }
+        val chosen = saved.mapNotNull { byId[it] }
+        val rest = all.filterNot { host -> chosen.any { it.id == host.id } }
+        return chosen + rest
+    }
+
+    /** Moves the host at [from] to [to] and stores the result. */
+    fun moveHost(
+        from: Int,
+        to: Int,
+    ) {
+        val list = ordered().toMutableList()
+        if (from !in list.indices || to !in list.indices || from == to) return
+        val moved = list.removeAt(from)
+        list.add(to, moved)
+        Prefs.hostOrder = list.joinToString(",") { it.id }
+        Logs.add("hosts", "order: " + list.joinToString(", ") { it.name })
+    }
 
     fun nameOf(id: String?): String = get(id)?.name ?: (id ?: "host")
 }

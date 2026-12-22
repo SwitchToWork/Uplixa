@@ -11,6 +11,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -472,10 +474,18 @@ private fun AppearanceSection(toast: (String, ToastTone) -> Unit) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             Box(
                                 Modifier
-                                    .size(44.dp)
-                                    .clip(CircleShape)
+                                    .size(46.dp)
+                                    // The real thing, not a swatch: the field, the glyph, the squircle
+                                    // the launcher will put on the home screen.
+                                    .clip(RoundedCornerShape(13.dp))
                                     .background(Color(android.graphics.Color.parseColor(icon.field)))
-                                    .then(if (chosen) Modifier.border(2.dp, pal.ink, CircleShape) else Modifier)
+                                    .then(
+                                        if (chosen) {
+                                            Modifier.border(2.dp, pal.ink, RoundedCornerShape(13.dp))
+                                        } else {
+                                            Modifier
+                                        },
+                                    )
                                     .clickable {
                                         val ok = applyLauncherIcon(context, icon)
                                         toast(
@@ -483,7 +493,21 @@ private fun AppearanceSection(toast: (String, ToastTone) -> Unit) {
                                             if (ok) ToastTone.Ok else ToastTone.Bad,
                                         )
                                     },
-                            )
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                Image(
+                                    painter =
+                                        painterResource(
+                                            if (icon.lightGlyph) {
+                                                R.drawable.ic_launcher_foreground_light
+                                            } else {
+                                                R.drawable.ic_launcher_foreground
+                                            },
+                                        ),
+                                    contentDescription = null,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                            }
                             Spacer(Modifier.height(5.dp))
                             Text(
                                 icon.label,

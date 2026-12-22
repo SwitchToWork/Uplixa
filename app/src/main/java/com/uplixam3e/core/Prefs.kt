@@ -113,6 +113,14 @@ object Prefs {
             bump()
         }
 
+    /** The order the hosts are shown in, as a comma-separated list of ids. Empty means catalogue order. */
+    var hostOrder: String
+        get() = sp.getString("hostOrder", "") ?: ""
+        set(value) {
+            sp.edit().putString("hostOrder", value).apply()
+            bump()
+        }
+
     /** Whether the setup pages have been through once. */
     var setupDone: Boolean
         get() = sp.getBoolean("setupDone", false)

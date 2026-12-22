@@ -198,7 +198,9 @@ fun PebbleToast(
     val bg =
         when (tone) {
             ToastTone.Plain -> pal.ink
-            ToastTone.Ok -> pal.ok
+            // The room's own accent, not a fixed green: a success that clashes with the palette is
+            // read as a bug, which is exactly what it was.
+            ToastTone.Ok -> pal.accent
             ToastTone.Bad -> pal.danger
         }
     Row(
@@ -214,7 +216,12 @@ fun PebbleToast(
         Text(
             text = text,
             style = PebbleType.pill,
-            color = if (tone == ToastTone.Plain) pal.bg else Color.White,
+            color =
+                when (tone) {
+                    ToastTone.Plain -> pal.bg
+                    ToastTone.Ok -> pal.onAccent
+                    ToastTone.Bad -> Color.White
+                },
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )

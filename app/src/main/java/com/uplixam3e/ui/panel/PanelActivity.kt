@@ -54,6 +54,7 @@ class PanelActivity : ComponentActivity() {
         setContent {
             PanelScreen(
                 request = request.value,
+                onIds = { ids -> request.value = request.value.copy(uploadIds = ids) },
                 onStartDownload = { link ->
                     val task = Downloads.add(link, Prefs.token)
                     request.value = request.value.copy(downloadId = task.id, link = link)
