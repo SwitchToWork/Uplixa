@@ -3,8 +3,6 @@ package com.uplixam3e.ui.screens
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -38,7 +36,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,8 +52,6 @@ import com.uplixam3e.core.LauncherIcon
 import com.uplixam3e.core.Logs
 import com.uplixam3e.core.applyLauncherIcon
 import com.uplixam3e.core.Prefs
-import com.uplixam3e.net.Drive
-import com.uplixam3e.net.DriveAuth
 import com.uplixam3e.net.Providers
 import com.uplixam3e.ui.pebble.PebbleBadge
 import com.uplixam3e.ui.pebble.PebbleCard
@@ -82,9 +77,6 @@ import com.uplixam3e.ui.theme.PebbleType
 import com.uplixam3e.ui.theme.ThemeMode
 import com.uplixam3e.ui.theme.UplixaPalettes
 import com.uplixam3e.ui.theme.pebble
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 /**
  * Settings: a hub of focused pages, Pebble's way.
@@ -323,12 +315,7 @@ private fun summary(
         SectionId.DOWNLOADS ->
             "${Prefs.parts} connection(s) · ${Prefs.concurrent} at once" +
                 if (Prefs.wifiOnly) " · Wi-Fi only" else ""
-        SectionId.DRIVE ->
-            if (Drive.connected(context)) {
-                "Signed in as ${Drive.account(context).ifEmpty { "your account" }}"
-            } else {
-                "Not signed in"
-            }
+        SectionId.DRIVE -> "Through Android's picker — no sign-in"
         SectionId.LINKS -> if (Prefs.autoLink) "Download as soon as a link opens" else "Only fill the field in"
         SectionId.ACTIVITY -> "${Logs.lines.value.size} lines"
     }
@@ -794,117 +781,73 @@ private fun ActivitySection(toast: (String, ToastTone) -> Unit) {
 
 /* ----------------------------------------------------------------------- drive */
 
+/**
+ * Google Drive, without a Google sign-in.
+ *
+ * The upload is written into a document the user picks in Android's own file picker, so the Drive
+ * app performs the write with the permission the user granted. Uplixa never receives a token, never
+ * calls Google's API and has no client id to leak — which is also why nothing here can put an
+ * account at risk.
+ */
 @Composable
 private fun DriveSection(toast: (String, ToastTone) -> Unit) {
-    val context = LocalContext.current
     val pal = pebble
-    val scope = rememberCoroutineScope()
-    var clientIdDraft by remember { mutableStateOf(Drive.clientId(context)) }
-    var secretDraft by remember { mutableStateOf(Drive.clientSecret(context)) }
-    var busy by remember { mutableStateOf(false) }
-    var connected by remember { mutableStateOf(Drive.connected(context)) }
-
     Column {
         PebbleGroup(
-            header = "Account",
-            footer = "Scope: drive.file — the app can only see and change files it created itself.",
+            header = "How it works",
+            footer = "Nothing is signed in, so there is nothing to sign out of.",
         ) {
             Column(Modifier.padding(PebbleDim.cardPad)) {
-                if (connected) {
-                    Text("Signed in", style = PebbleType.row, color = pal.ink)
-                    Text(
-                        Drive.account(context).ifEmpty { "An account is connected." },
-                        style = PebbleType.body,
-                        color = pal.muted,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    PebbleSecondaryButton(
-                        text = "Sign out",
-                        icon = PebbleIcons.Lock,
-                        onClick = {
-                            Drive.signOut(context)
-                            connected = false
-                            toast("Signed out of Drive", ToastTone.Plain)
-                        },
-                    )
-                } else {
-                    Text(
-                        "Signing in uses a Desktop-app OAuth client, because Google no longer allows the loopback flow on Android clients. Create one in the Google Cloud console, add this redirect URI, then paste its id here.",
-                        style = PebbleType.body,
-                        color = pal.muted,
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        "http://127.0.0.1:${DriveAuth.PRIMARY_PORT}",
-                        style = PebbleType.caption,
-                        color = pal.accentDeep,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    PebbleTextField(
-                        value = clientIdDraft,
-                        onValueChange = { clientIdDraft = it },
-                        placeholder = "OAuth client id",
-                        leading = PebbleIcons.Key,
-                    )
-                    Spacer(Modifier.height(8.dp))
-                    PebbleTextField(
-                        value = secretDraft,
-                        onValueChange = { secretDraft = it },
-                        placeholder = "Client secret (if Google issued one)",
-                        leading = PebbleIcons.Lock,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    PebblePrimaryButton(
-                        text = if (busy) "Waiting for the browser…" else "Sign in with Google",
-                        icon = PebbleIcons.Person,
-                        enabled = !busy && clientIdDraft.isNotBlank(),
-                        onClick = {
-                            val id = clientIdDraft.trim()
-                            Drive.saveClient(context, id, secretDraft.trim())
-                            busy = true
-                            scope.launch {
-                                val error =
-                                    withContext(Dispatchers.IO) {
-                                        val auth = DriveAuth()
-                                        val redirect =
-                                            runCatching { auth.start() }.getOrElse {
-                                                return@withContext "Could not listen on the loopback port: ${it.message}"
-                                            }
-                                        val verifier = Drive.newVerifier()
-                                        val state = java.util.UUID.randomUUID().toString()
-                                        val url = Drive.authUrl(id, redirect, Drive.challenge(verifier), state)
-                                        withContext(Dispatchers.Main) {
-                                            runCatching {
-                                                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                                            }
-                                        }
-                                        val code = auth.await(180_000)
-                                        auth.stop()
-                                        if (code.isEmpty()) {
-                                            auth.error().ifEmpty { "No code came back from Google" }
-                                        } else {
-                                            Drive.exchangeCode(
-                                                context = context,
-                                                clientId = id,
-                                                secret = secretDraft.trim(),
-                                                code = code,
-                                                verifier = verifier,
-                                                redirectUri = redirect,
-                                            )
-                                        }
-                                    }
-                                busy = false
-                                if (error.isEmpty()) {
-                                    connected = true
-                                    toast("Signed in to Drive", ToastTone.Ok)
-                                } else {
-                                    toast(error, ToastTone.Bad)
-                                }
-                            }
-                        },
-                    )
+                Text("Drive is written through Android's picker", style = PebbleType.row, color = pal.ink)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "Choose Google Drive as the host, pick a file, and Android asks where in Drive to " +
+                        "put it. The Drive app does the writing with the permission you gave it in that " +
+                        "one dialog — Uplixa never sees your account, your token or your other files.",
+                    style = PebbleType.body,
+                    color = pal.muted,
+                )
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PebbleBadge("No sign-in")
+                    PebbleBadge("No client id")
+                    PebbleBadge("Your own folder")
                 }
             }
         }
+        Spacer(Modifier.height(16.dp))
+
+        PebbleGroup(
+            header = "Why not sign in",
+            footer = "Google's OAuth policy for mobile apps asks that account access go through Play " +
+                "Services sign-in. A sideloaded app that ships its own OAuth client would sit outside " +
+                "that policy, and the risk of that falls on an account. The picker has no such risk.",
+        ) {
+            Column(Modifier.padding(PebbleDim.cardPad)) {
+                Text(
+                    "A token is a key to an account. A picked folder is a key to one file.",
+                    style = PebbleType.row,
+                    color = pal.ink,
+                )
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "That is the whole reason this page looks different from the others: the safer " +
+                        "path is also the shorter one.",
+                    style = PebbleType.body,
+                    color = pal.muted,
+                )
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+
+        PebbleSecondaryButton(
+            text = "Set Drive as the host",
+            icon = PebbleIcons.CloudDone,
+            onClick = {
+                Prefs.provider = "gdrive"
+                toast("Uploads now go to Drive", ToastTone.Ok)
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }

@@ -114,10 +114,12 @@ fun PanelScreen(
     ) {
         Box(Modifier.fillMaxSize()) {
             PebbleSheet(onDismiss = onDismiss) {
+                val driveHost = Prefs.provider == "gdrive"
                 val title =
                     when {
                         uploads.isNotEmpty() -> if (uploads.size == 1) "Upload" else "${uploads.size} files"
                         task != null || link != null -> "Download"
+                        driveHost -> "Save to Drive"
                         else -> "Nothing shared"
                     }
                 Header(title = title, onDismiss = onDismiss)
@@ -153,6 +155,7 @@ fun PanelScreen(
                         onOpen = { openSaved(context, task) },
                     )
                     link != null -> LinkBody(link = link, onStart = { onStartDownload(link) })
+                    driveHost -> DriveNote(onOpenApp = onOpenApp)
                     else -> Text(
                         "Share a file into Uplixa, or open a link from a supported host.",
                         style = PebbleType.body,
@@ -225,6 +228,40 @@ private fun Header(
             onClick = onDismiss,
             size = 46.dp,
             iconSize = 20.dp,
+        )
+    }
+}
+
+/**
+ * The one host a sheet cannot serve.
+ *
+ * Drive is written into a folder the user picks in Android's own picker, and that picker belongs to
+ * an activity — so the panel hands over to the app instead of failing quietly.
+ */
+@Composable
+private fun DriveNote(onOpenApp: () -> Unit) {
+    val pal = pebble
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(pal.panel)
+            .padding(16.dp),
+    ) {
+        Text("Drive needs a folder", style = PebbleType.row, color = pal.ink)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            "Open Uplixa, tap Save to Drive, and Android asks where in your Drive to put the file. " +
+                "Nothing is signed in, so nothing of yours is shared with the app.",
+            style = PebbleType.body,
+            color = pal.muted,
+        )
+        Spacer(Modifier.height(14.dp))
+        PebblePrimaryButton(
+            text = "Open Uplixa",
+            icon = PebbleIcons.ArrowForward,
+            onClick = onOpenApp,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

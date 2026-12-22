@@ -90,6 +90,13 @@ class PanelActivity : ComponentActivity() {
     }
 
     private fun queue(uris: List<Uri>) {
+        if (Prefs.provider == "gdrive") {
+            // Drive is written into a folder the user picks, and a folder cannot be picked from a
+            // sheet that is not the app. The panel says so and offers the way in.
+            Logs.add("panel", "Drive is the host — the panel cannot choose a folder")
+            request.value = PanelRequest()
+            return
+        }
         val files = uris.map { fromUri(it) }
         val jobs = UploadEngine.add(files)
         request.value = PanelRequest(uploadIds = jobs.map { it.id })

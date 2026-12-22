@@ -38,6 +38,8 @@ enum class UploadStatus { QUEUED, UPLOADING, DONE, ERROR, CANCELLED }
 data class UploadJob(
     val id: String,
     val uri: Uri,
+    /** Where a picked document should be written, for the Drive path. Null for every host. */
+    val destination: Uri? = null,
     val name: String,
     val size: Long,
     val mime: String,
@@ -85,7 +87,10 @@ object UploadEngine {
 
     /* -------------------------------------------------------------------- queue */
 
-    fun add(files: List<PickedFile>): List<UploadJob> {
+    fun add(
+        files: List<PickedFile>,
+        destination: Uri? = null,
+    ): List<UploadJob> {
         val host = Prefs.provider
         val added =
             files.map { file ->
@@ -99,6 +104,7 @@ object UploadEngine {
                     size = file.size,
                     mime = file.mime.ifBlank { "application/octet-stream" },
                     provider = host,
+                    destination = destination,
                 )
             }
         val fresh = added.filter { job -> _jobs.value.none { it.id == job.id } }
@@ -237,7 +243,17 @@ object UploadEngine {
                 cancelled = { cancelled[id]?.get() == true },
             )
 
-        var result = Uploader.upload(app, job.uri, job.name, job.size, job.mime, host, token, server, io)
+        var result =
+            if (job.destination != null) {
+                Uploader.saveToDocument(app, job.uri, job.destination, io)
+            } else if (host.mode == HostMode.GDRIVE) {
+                Uploader.Result(
+                    false,
+                    error = "Google Drive: choose a folder first — tap Save to Drive in the app.",
+                )
+            } else {
+                Uploader.upload(app, job.uri, job.name, job.size, job.mime, host, token, server, io)
+            }
 
         // FileDitch refuses some file types outright (an .apk, for one). Retrying the same host
         // cannot help; GoFile takes everything, so the file is not lost over a host's taste.

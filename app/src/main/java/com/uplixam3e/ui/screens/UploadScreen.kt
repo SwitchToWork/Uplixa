@@ -92,12 +92,29 @@ fun UploadScreen(toast: (String, ToastTone) -> Unit) {
     var keyDraft by remember { mutableStateOf(Prefs.token) }
     var serverDraft by remember { mutableStateOf(Prefs.server) }
 
+    // Google Drive is written through Android's own picker, so the file is chosen first and the
+    // destination second. Every other host takes the file straight from the picker.
+    var pendingSource by remember { mutableStateOf<com.uplixam3e.engine.PickedFile?>(null) }
+    val saveTo =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("*/*")) { destination ->
+            val file = pendingSource
+            pendingSource = null
+            if (destination != null && file != null) {
+                UploadEngine.add(listOf(file), destination)
+                toast("Saving ${file.name} to Drive", ToastTone.Ok)
+            }
+        }
     val picker =
         rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) {
                 val file = context.pickedFile(uri)
-                UploadEngine.add(listOf(file))
-                toast("Uploading ${file.name}", ToastTone.Plain)
+                if (host.mode == com.uplixam3e.net.HostMode.GDRIVE) {
+                    pendingSource = file
+                    saveTo.launch(file.name)
+                } else {
+                    UploadEngine.add(listOf(file))
+                    toast("Uploading ${file.name}", ToastTone.Plain)
+                }
             }
         }
 
@@ -207,10 +224,12 @@ fun UploadScreen(toast: (String, ToastTone) -> Unit) {
         )
         Column(Modifier.background(pebble.bg).padding(horizontal = PebbleDim.gutter)) {
             Text(
-                text = if (host.needsKey && Prefs.token.isBlank()) {
-                    "${host.name} needs an API key before it will take a file."
-                } else {
-                    "Streams straight to ${host.name} — nothing is copied first."
+                text = when {
+                    host.mode == com.uplixam3e.net.HostMode.GDRIVE ->
+                        "Android's picker chooses the folder; Uplixa never sees your Google account."
+                    host.needsKey && Prefs.token.isBlank() ->
+                        "${host.name} needs an API key before it will take a file."
+                    else -> "Streams straight to ${host.name} — nothing is copied first."
                 },
                 style = PebbleType.caption,
                 color = pebble.muted,
@@ -219,8 +238,13 @@ fun UploadScreen(toast: (String, ToastTone) -> Unit) {
             )
             Spacer(Modifier.height(8.dp))
             PebblePrimaryButton(
-                text = "Choose a file",
-                icon = PebbleIcons.AddCircle,
+                text = if (host.mode == com.uplixam3e.net.HostMode.GDRIVE) "Save to Drive" else "Choose a file",
+                icon =
+                    if (host.mode == com.uplixam3e.net.HostMode.GDRIVE) {
+                        PebbleIcons.CloudDone
+                    } else {
+                        PebbleIcons.AddCircle
+                    },
                 onClick = { picker.launch(arrayOf("*/*")) },
             )
         }

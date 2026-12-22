@@ -45,7 +45,11 @@ object Uploader {
                     HostMode.RAW_POST -> rawPost(context, uri, name, size, mime, host.url, io)
                     HostMode.CUSTOM -> custom(context, uri, name, size, mime, server, io)
                     HostMode.WORMHOLE -> wormhole(context, uri, name, size, mime, io)
-                    HostMode.GDRIVE -> gdrive(context, uri, name, size, mime, io)
+                    HostMode.GDRIVE ->
+                        Result(
+                            false,
+                            error = "Google Drive: open Uplixa and tap Save to Drive to choose a folder.",
+                        )
                 }
             } catch (cancelled: SendCancelled) {
                 Logs.add("upload", "cancelled ${host.name}")
@@ -388,6 +392,55 @@ object Uploader {
         return Result(false, error = "Server: HTTP ${reply.code} ${Logs.snippet(reply.body)}")
     }
 
+    /**
+     * Saves a file into a document the user picked in Android's own file picker — the Drive folder
+     * they chose, or any other provider that offers "Save to".
+     *
+     * This is the Drive path: the Drive app does the writing, through the URI the user granted, so
+     * Uplixa never holds a Google token and never talks to Google's API. There is no account to
+     * authorise, no client id to register, and nothing that can put an account at risk.
+     */
+    fun saveToDocument(
+        context: Context,
+        source: Uri,
+        destination: Uri,
+        io: SendIo,
+    ): Result {
+        Logs.add("drive", "save into $destination")
+        return try {
+            val out =
+                context.contentResolver.openOutputStream(destination)
+                    ?: return Result(false, error = "Google Drive: the picker returned no writable file")
+            out.use { sink ->
+                val buffered = java.io.BufferedOutputStream(sink, 256 * 1024)
+                val input =
+                    context.contentResolver.openInputStream(source)
+                        ?: throw IllegalStateException("cannot open the selected file")
+                input.use { stream ->
+                    val buffer = ByteArray(256 * 1024)
+                    var sent = 0L
+                    while (true) {
+                        if (io.cancelled()) throw SendCancelled()
+                        val read = stream.read(buffer)
+                        if (read < 0) break
+                        buffered.write(buffer, 0, read)
+                        sent += read
+                        io.onProgress(sent, sent)
+                    }
+                }
+                buffered.flush()
+            }
+            Logs.add("drive", "saved $destination")
+            Result(true, destination.toString())
+        } catch (cancelled: SendCancelled) {
+            Result(false, error = "Cancelled")
+        } catch (t: Throwable) {
+            val message = t.javaClass.simpleName + (t.message?.let { ": $it" } ?: "")
+            Logs.add("drive", "FAILED $message")
+            Result(false, error = "Google Drive: $message")
+        }
+    }
+
     /* -------------------------------------------------------- encrypted hosts */
 
     private fun wormhole(
@@ -399,21 +452,6 @@ object Uploader {
         io: SendIo,
     ): Result {
         val result = Wormhole.upload(context, uri, name, size, io)
-        return Result(result.ok, result.url, result.error)
-    }
-
-    private fun gdrive(
-        context: Context,
-        uri: Uri,
-        name: String,
-        size: Long,
-        mime: String,
-        io: SendIo,
-    ): Result {
-        if (!Drive.connected(context)) {
-            return Result(false, error = "Google Drive: not signed in — open Settings → Google Drive and sign in once")
-        }
-        val result = Drive.upload(context, uri, name, size, mime, io)
         return Result(result.ok, result.url, result.error)
     }
 

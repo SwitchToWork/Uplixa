@@ -133,7 +133,7 @@ object Providers {
                 id = "gdrive",
                 name = "Google Drive",
                 limit = "15 GB on a free account",
-                note = "Uploads straight into your own Drive. Sign in once in Settings → Google Drive.",
+                note = "Saves into your own Drive through Android's file picker. No sign-in, no account access.",
                 category = "10 GB and up",
                 mode = HostMode.GDRIVE,
             ),

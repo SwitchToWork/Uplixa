@@ -3,7 +3,7 @@
 Upload to twelve free hosts, download straight from a link, and share from any app —
 as a native Kotlin app, drawn in Pebble's design language.
 
-**Package:** `com.uplixam3e` · **Version:** 1.7.0 · **Licence:** GPL-3.0
+**Package:** `com.uplixam3e` · **Version:** 1.8.0 · **Licence:** GPL-3.0
 
 This is a full rewrite of [Uplixa](https://github.com/SwitchToWork/Uplixa) 3.6.1, which was a Java
 app with a WebView for its interface. Every screen here is Compose, and every transfer engine is
@@ -26,8 +26,10 @@ finished file. A host that answers `403` or `429` to parallel parts is remembere
 the run and falls back to one connection.
 
 **Encrypted and personal hosts** — Wormhole, which encrypts on the device (RFC 8188) and puts the
-key in the link's fragment so it never reaches the server, and Google Drive, signed in with OAuth
-and PKCE over a loopback redirect and scoped to `drive.file`.
+key in the link's fragment so it never reaches the server, and Google Drive, written through
+Android's own file picker: the Drive app does the write with the permission the user grants in one
+dialog, so Uplixa holds no token and never calls Google's API. No OAuth client, no sign-in, and
+nothing that can put an account at risk.
 
 **Files** — the phone's own photos, videos and audio through MediaStore, one tap to upload.
 
@@ -89,7 +91,8 @@ app/src/main/java/com/uplixam3e/
 - The transfer engines are a straight port, so the hosts, their endpoints and their quirks are the
   same as 3.6.1. GoFile now restricts resolving other people's links (its listing API is
   Premium-only), which the app reports as it happens rather than hiding.
-- `drive.file` means the app can only see and change files it created itself. Google no longer
-  allows the loopback OAuth flow on *Android* clients, so Drive sign-in uses a **Desktop-app** client;
-  register `http://127.0.0.1:51789` as its redirect URI.
+- Google Drive goes through the system picker (SAF) rather than OAuth: no client id, no token, no
+  Play Services dependency, and no policy exposure for the account. The trade-off is that the app
+  cannot list or manage Drive files — the Drive app owns that — and the file lands wherever the user
+  points the picker.
 - The activity log is kept in memory for the session, not written to disk.
