@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.uplixam3e.BuildConfig
 import com.uplixam3e.core.Developer
+import com.uplixam3e.ui.pebble.CookieTile
 import com.uplixam3e.ui.pebble.PebbleBadge
 import com.uplixam3e.ui.pebble.PebbleCard
 import com.uplixam3e.ui.pebble.PebbleDialog
@@ -412,15 +413,13 @@ private fun AboutHeader() {
                 .padding(vertical = 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier
-                .size(72.dp)
-                .clip(RoundedCornerShape(PebbleDim.tile + 6.dp))
-                .background(pal.accent),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(PebbleIcons.CloudUpload, null, tint = pal.onAccent, modifier = Modifier.size(34.dp))
-        }
+        CookieTile(
+            icon = PebbleIcons.CloudUpload,
+            size = 76.dp,
+            color = pal.accent,
+            tint = pal.onAccent,
+            iconSize = 36.dp,
+        )
         Spacer(Modifier.height(10.dp))
         Text(Developer.APP, style = PebbleType.title, color = pal.ink)
         Spacer(Modifier.height(2.dp))

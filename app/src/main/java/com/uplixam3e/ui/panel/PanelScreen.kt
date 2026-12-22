@@ -2,6 +2,11 @@ package com.uplixam3e.ui.panel
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,12 +31,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,10 +49,11 @@ import com.uplixam3e.net.DownloadTask
 import com.uplixam3e.net.Downloads
 import com.uplixam3e.net.Host
 import com.uplixam3e.net.Providers
+import com.uplixam3e.ui.pebble.CookieTile
 import com.uplixam3e.ui.pebble.PebbleBadge
 import com.uplixam3e.ui.pebble.PebbleDim
 import com.uplixam3e.ui.pebble.PebbleIcons
-import com.uplixam3e.ui.pebble.PebblePill
+import com.uplixam3e.ui.pebble.PebblePrimaryButton
 import com.uplixam3e.ui.pebble.PebbleProgressBar
 import com.uplixam3e.ui.pebble.PebbleProgressRing
 import com.uplixam3e.ui.pebble.PebbleRoundButton
@@ -57,7 +62,8 @@ import com.uplixam3e.ui.pebble.PebbleSheet
 import com.uplixam3e.ui.pebble.PebbleSpinner
 import com.uplixam3e.ui.pebble.PebbleToast
 import com.uplixam3e.ui.pebble.ToastTone
-import com.uplixam3e.ui.screens.KindTile
+import com.uplixam3e.ui.pebble.cookieRadius
+import com.uplixam3e.ui.screens.kindIcon
 import com.uplixam3e.ui.theme.PaletteId
 import com.uplixam3e.ui.theme.PebbleType
 import com.uplixam3e.ui.theme.ThemeMode
@@ -66,15 +72,15 @@ import com.uplixam3e.ui.theme.pebble
 import kotlinx.coroutines.delay
 
 /**
- * The sheet the share panel draws.
+ * The share panel, in Material 3's expressive register.
  *
- * It is the same panel the app's own screens open — a card at the foot of the window with a handle,
- * a name, and the work underneath — but here the page behind it is another app, so the window
- * itself is transparent and the scrim is the only thing this app paints.
+ * It is the app's one surface that is *about* a single file, so it is drawn as one: a cookie-shaped
+ * tile that springs in, a title at page size, and then the file itself as a card whose shape and
+ * colour answer its state — a quiet rectangle while it is queued, a rounder card with the link and
+ * two large buttons once it lands.
  *
- * Two shapes of work arrive here: files that were shared in (each a row with its own progress), or
- * a host link that was opened (one row with pause, resume and the saved file). Both end the same
- * way — a link to copy, or a file to open.
+ * Everything here is one-handed: the hosts are a scrolling row, the actions are 56 dp, and the way
+ * out is a full-width button at the foot.
  */
 @Composable
 fun PanelScreen(
@@ -110,34 +116,21 @@ fun PanelScreen(
             PebbleSheet(onDismiss = onDismiss) {
                 val title =
                     when {
-                        uploads.isNotEmpty() -> if (uploads.size == 1) "Upload" else "Upload ${uploads.size} files"
+                        uploads.isNotEmpty() -> if (uploads.size == 1) "Upload" else "${uploads.size} files"
                         task != null || link != null -> "Download"
                         else -> "Nothing shared"
                     }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f)) {
-                        Text("Uplixa M3e", style = PebbleType.eyebrow, color = pebble.muted)
-                        Text(title, style = PebbleType.sheetTitle, color = pebble.ink)
-                    }
-                    PebbleRoundButton(
-                        icon = PebbleIcons.Close,
-                        description = "Close the panel",
-                        onClick = onDismiss,
-                        size = 40.dp,
-                        iconSize = 18.dp,
-                    )
-                }
-                Spacer(Modifier.height(10.dp))
+                Header(title = title, onDismiss = onDismiss)
+                Spacer(Modifier.height(16.dp))
 
-                // The hosts, always one thumb away: at the top when the panel is read from the top,
-                // at the foot when it is used one-handed (the default).
+                // The hosts, at the top when the panel is read from the top.
                 if (!Prefs.panelHostsBottom && uploads.isNotEmpty()) {
                     HostStrip(
                         selected = uploads.first().provider,
                         onPick = { host -> pickHost(host, say) },
                         onFlip = { Prefs.panelHostsBottom = true },
                     )
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(14.dp))
                 }
 
                 when {
@@ -145,7 +138,7 @@ fun PanelScreen(
                         uploads = uploads,
                         onCopy = { url ->
                             copyLink(context, url)
-                            toast = "Link copied" to ToastTone.Ok
+                            say("Link copied", ToastTone.Ok)
                         },
                         onShare = { job -> shareLink(context, job.url, job.name) },
                     )
@@ -155,14 +148,11 @@ fun PanelScreen(
                         onResume = { Downloads.resume(task.id) },
                         onCopy = {
                             copyLink(context, task.source)
-                            toast = "Link copied" to ToastTone.Ok
+                            say("Link copied", ToastTone.Ok)
                         },
                         onOpen = { openSaved(context, task) },
                     )
-                    link != null -> LinkBody(
-                        link = link,
-                        onStart = { onStartDownload(link) },
-                    )
+                    link != null -> LinkBody(link = link, onStart = { onStartDownload(link) })
                     else -> Text(
                         "Share a file into Uplixa, or open a link from a supported host.",
                         style = PebbleType.body,
@@ -171,7 +161,7 @@ fun PanelScreen(
                 }
 
                 if (Prefs.panelHostsBottom && uploads.isNotEmpty()) {
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(16.dp))
                     HostStrip(
                         selected = uploads.first().provider,
                         onPick = { host -> pickHost(host, say) },
@@ -179,14 +169,14 @@ fun PanelScreen(
                     )
                 }
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(16.dp))
                 PebbleSecondaryButton(
                     text = "Open Uplixa",
                     icon = PebbleIcons.ArrowForward,
                     onClick = onOpenApp,
                     modifier = Modifier.fillMaxWidth(),
                 )
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
                 Text(
                     text = "Closing this panel does not stop the transfer.",
                     style = PebbleType.caption,
@@ -208,14 +198,44 @@ fun PanelScreen(
     }
 }
 
+/* --------------------------------------------------------------------- header */
+
+@Composable
+private fun Header(
+    title: String,
+    onDismiss: () -> Unit,
+) {
+    val pal = pebble
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        CookieTile(
+            icon = PebbleIcons.CloudUpload,
+            size = 52.dp,
+            color = pal.accent,
+            tint = pal.onAccent,
+            iconSize = 26.dp,
+        )
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f)) {
+            Text("Uplixa M3e", style = PebbleType.eyebrow, color = pal.muted)
+            Text(title, style = PebbleType.title, color = pal.ink, maxLines = 1)
+        }
+        PebbleRoundButton(
+            icon = PebbleIcons.Close,
+            description = "Close the panel",
+            onClick = onDismiss,
+            size = 46.dp,
+            iconSize = 20.dp,
+        )
+    }
+}
+
 /* --------------------------------------------------------------------- hosts */
 
 /**
- * Every host, in one scrolling row.
+ * Every host, in one scrolling row of large chips.
  *
- * The panel used to be a dead end: whatever host was chosen in Settings took the file, and changing
- * it meant leaving the sheet. Now the whole catalogue is here, one tap each, and the row can be
- * flipped to the foot of the panel for a thumb.
+ * The chosen one is filled with the accent and springs a little larger; the rest sit quiet in the
+ * panel colour. The button on the end moves the whole row to the other end of the sheet.
  */
 @Composable
 private fun HostStrip(
@@ -231,18 +251,32 @@ private fun HostStrip(
         ) {
             items(Providers.all, key = { it.id }) { host ->
                 val on = host.id == selected
+                val scale by animateFloatAsState(
+                    targetValue = if (on) 1f else 0.96f,
+                    animationSpec =
+                        spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMediumLow,
+                        ),
+                    label = "chipScale",
+                )
                 Row(
                     modifier =
                         Modifier
+                            .height(46.dp)
+                            .graphicsLayer {
+                                scaleX = scale
+                                scaleY = scale
+                            }
                             .clip(RoundedCornerShape(PebbleDim.pill))
                             .background(if (on) pal.accent else pal.chip)
                             .clickable { onPick(host) }
-                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                            .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
                     if (on) {
-                        Icon(PebbleIcons.Check, null, tint = pal.onAccent, modifier = Modifier.size(15.dp))
+                        Icon(PebbleIcons.Check, null, tint = pal.onAccent, modifier = Modifier.size(16.dp))
                     }
                     Text(
                         host.name,
@@ -258,8 +292,8 @@ private fun HostStrip(
             icon = PebbleIcons.SwapVert,
             description = "Move the host row to the other end of the panel",
             onClick = onFlip,
-            size = 40.dp,
-            iconSize = 18.dp,
+            size = 46.dp,
+            iconSize = 20.dp,
         )
     }
 }
@@ -288,21 +322,41 @@ private fun UploadBody(
         text =
             when {
                 done == uploads.size -> "Sent to ${Providers.nameOf(uploads.first().provider)}. The link is ready."
-                else -> "Sending to ${Providers.nameOf(uploads.first().provider)} · ${done} of ${uploads.size} done"
+                else -> "Sending to ${Providers.nameOf(uploads.first().provider)} · $done of ${uploads.size} done"
             },
         style = PebbleType.body,
         color = pal.muted,
     )
-    Spacer(Modifier.height(10.dp))
-    LazyColumn(Modifier.heightIn(max = 268.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Spacer(Modifier.height(12.dp))
+
+    LazyColumn(
+        modifier = Modifier.heightIn(max = 300.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         items(uploads, key = { it.id }) { job ->
+            val finished = job.status == UploadStatus.DONE
+            val failed = job.status == UploadStatus.ERROR || job.status == UploadStatus.CANCELLED
+            val radius = cookieRadius(progress = if (finished) 1f else 0.25f)
+            val fill by androidx.compose.animation.animateColorAsState(
+                targetValue = if (finished) pal.soft else pal.panel,
+                animationSpec = androidx.compose.animation.core.tween(280),
+                label = "jobFill",
+            )
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 2.dp),
+                    .clip(RoundedCornerShape(radius))
+                    .background(fill)
+                    .padding(14.dp),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    KindTile(Fmt.kindOf(job.name, job.mime), size = 40.dp)
+                    CookieTile(
+                        icon = kindIcon(Fmt.kindOf(job.name, job.mime)),
+                        size = 44.dp,
+                        color = if (finished) pal.accent else pal.card,
+                        tint = if (finished) pal.onAccent else pal.accentDeep,
+                        iconSize = 20.dp,
+                    )
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
@@ -315,40 +369,53 @@ private fun UploadBody(
                         Text(
                             line(job),
                             style = PebbleType.body,
-                            color = if (job.status == UploadStatus.ERROR) pal.danger else pal.muted,
+                            color = if (failed) pal.danger else pal.muted,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(10.dp))
                     when (job.status) {
-                        UploadStatus.UPLOADING -> PebbleProgressRing(job.fraction, size = 38.dp, stroke = 4.dp) {
-                            Text("${(job.fraction * 100).toInt()}", style = PebbleType.tab, color = pal.ink)
+                        UploadStatus.UPLOADING -> {
+                            val animated by animateFloatAsState(
+                                targetValue = job.fraction,
+                                animationSpec = spring(stiffness = Spring.StiffnessLow),
+                                label = "jobRing",
+                            )
+                            PebbleProgressRing(animated, size = 46.dp, stroke = 5.dp) {
+                                Text("${(animated * 100).toInt()}", style = PebbleType.tab, color = pal.ink)
+                            }
                         }
-                        UploadStatus.QUEUED -> PebbleSpinner(size = 18.dp)
-                        UploadStatus.DONE -> PebbleRoundButton(
+                        UploadStatus.QUEUED -> PebbleSpinner(size = 20.dp)
+                        UploadStatus.DONE -> CookieTile(
                             icon = PebbleIcons.Check,
-                            description = "Copy the link",
-                            onClick = { onCopy(job.url) },
-                            filled = true,
-                            size = 34.dp,
-                            iconSize = 16.dp,
+                            size = 40.dp,
+                            color = pal.accent,
+                            tint = pal.onAccent,
+                            iconSize = 18.dp,
                         )
                         UploadStatus.ERROR, UploadStatus.CANCELLED -> PebbleRoundButton(
                             icon = PebbleIcons.Refresh,
                             description = "Retry",
                             onClick = { UploadEngine.retry(job.id) },
-                            size = 34.dp,
-                            iconSize = 16.dp,
+                            size = 40.dp,
+                            iconSize = 18.dp,
                         )
                     }
                 }
+
                 if (job.status == UploadStatus.UPLOADING) {
-                    Spacer(Modifier.height(10.dp))
-                    PebbleProgressBar(job.fraction)
+                    val animated by animateFloatAsState(
+                        targetValue = job.fraction,
+                        animationSpec = spring(stiffness = Spring.StiffnessLow),
+                        label = "jobBar",
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    PebbleProgressBar(animated, height = 12.dp)
                 }
-                if (job.status == UploadStatus.DONE && job.url.isNotEmpty()) {
-                    Spacer(Modifier.height(8.dp))
+
+                if (finished && job.url.isNotEmpty()) {
+                    Spacer(Modifier.height(12.dp))
                     Text(
                         job.url,
                         style = PebbleType.caption,
@@ -356,15 +423,20 @@ private fun UploadBody(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PebblePill(
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        PebblePrimaryButton(
                             text = "Copy link",
-                            onClick = { onCopy(job.url) },
-                            selected = true,
                             icon = PebbleIcons.ContentCopy,
+                            onClick = { onCopy(job.url) },
+                            modifier = Modifier.weight(1f),
                         )
-                        PebblePill(text = "Share", onClick = { onShare(job) }, icon = PebbleIcons.Share)
+                        PebbleSecondaryButton(
+                            text = "Share",
+                            icon = PebbleIcons.Share,
+                            onClick = { onShare(job) },
+                            modifier = Modifier.weight(1f),
+                        )
                     }
                 }
             }
@@ -394,9 +466,29 @@ private fun DownloadBody(
     onOpen: () -> Unit,
 ) {
     val pal = pebble
-    Column {
+    val finished = task.status == DownloadStatus.DONE
+    val radius = cookieRadius(progress = if (finished) 1f else 0.25f)
+    val animated by animateFloatAsState(
+        targetValue = task.fraction,
+        animationSpec = spring(stiffness = Spring.StiffnessLow),
+        label = "downloadBar",
+    )
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(radius))
+            .background(if (finished) pal.soft else pal.panel)
+            .padding(16.dp),
+    ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            KindTile(Fmt.kindOf(task.name, task.mime), size = 40.dp)
+            CookieTile(
+                icon = kindIcon(Fmt.kindOf(task.name, task.mime)),
+                size = 48.dp,
+                color = if (finished) pal.accent else pal.card,
+                tint = if (finished) pal.onAccent else pal.accentDeep,
+                iconSize = 22.dp,
+            )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(
@@ -414,34 +506,26 @@ private fun DownloadBody(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Spacer(Modifier.width(8.dp))
-            when (task.status) {
-                DownloadStatus.RUNNING -> PebbleProgressRing(task.fraction, size = 38.dp, stroke = 4.dp) {
-                    Text("${(task.fraction * 100).toInt()}", style = PebbleType.tab, color = pal.ink)
+            Spacer(Modifier.width(10.dp))
+            if (task.status == DownloadStatus.RUNNING || task.status == DownloadStatus.PAUSED) {
+                PebbleProgressRing(animated, size = 46.dp, stroke = 5.dp) {
+                    Text("${(animated * 100).toInt()}", style = PebbleType.tab, color = pal.ink)
                 }
-                DownloadStatus.RESOLVING, DownloadStatus.QUEUED -> PebbleSpinner(size = 18.dp)
-                DownloadStatus.DONE -> PebbleRoundButton(
-                    icon = PebbleIcons.Play,
-                    description = "Open the file",
-                    onClick = onOpen,
-                    filled = true,
-                    size = 34.dp,
-                    iconSize = 14.dp,
-                )
-                else -> PebbleRoundButton(
-                    icon = PebbleIcons.Refresh,
-                    description = "Retry",
-                    onClick = { Downloads.retry(task.id) },
-                    size = 34.dp,
-                    iconSize = 16.dp,
+            } else if (finished) {
+                CookieTile(
+                    icon = PebbleIcons.Check,
+                    size = 40.dp,
+                    color = pal.accent,
+                    tint = pal.onAccent,
+                    iconSize = 18.dp,
                 )
             }
         }
 
         if (task.status == DownloadStatus.RUNNING || task.status == DownloadStatus.PAUSED) {
-            Spacer(Modifier.height(12.dp))
-            PebbleProgressBar(task.fraction)
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(14.dp))
+            PebbleProgressBar(animated, height = 12.dp)
+            Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 PebbleBadge("${Fmt.size(task.done)} / ${Fmt.size(task.total)}")
                 if (task.speed > 0) PebbleBadge(Fmt.speed(task.speed))
@@ -449,24 +533,63 @@ private fun DownloadBody(
             }
         }
 
-        Spacer(Modifier.height(12.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            when (task.status) {
-                DownloadStatus.RUNNING -> {
-                    PebblePill(text = "Pause", onClick = onPause, icon = PebbleIcons.Pause)
-                    PebblePill(text = "Cancel", onClick = { Downloads.cancel(task.id) }, icon = PebbleIcons.Close)
-                }
-                DownloadStatus.PAUSED -> {
-                    PebblePill(text = "Resume", onClick = onResume, selected = true, icon = PebbleIcons.Play)
-                    PebblePill(text = "Cancel", onClick = { Downloads.cancel(task.id) }, icon = PebbleIcons.Close)
-                }
-                DownloadStatus.DONE -> {
-                    PebblePill(text = "Open file", onClick = onOpen, selected = true, icon = PebbleIcons.ArrowForward)
-                    PebblePill(text = "Copy link", onClick = onCopy, icon = PebbleIcons.ContentCopy)
-                }
-                else -> {
-                    PebblePill(text = "Retry", onClick = { Downloads.retry(task.id) }, icon = PebbleIcons.Refresh)
-                }
+        Spacer(Modifier.height(14.dp))
+        when (task.status) {
+            DownloadStatus.DONE -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PebblePrimaryButton(
+                    text = "Open file",
+                    icon = PebbleIcons.ArrowForward,
+                    onClick = onOpen,
+                    modifier = Modifier.weight(1f),
+                )
+                PebbleSecondaryButton(
+                    text = "Copy link",
+                    icon = PebbleIcons.ContentCopy,
+                    onClick = onCopy,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            DownloadStatus.PAUSED -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PebblePrimaryButton(
+                    text = "Resume",
+                    icon = PebbleIcons.Play,
+                    onClick = onResume,
+                    modifier = Modifier.weight(1f),
+                )
+                PebbleSecondaryButton(
+                    text = "Cancel",
+                    icon = PebbleIcons.Close,
+                    onClick = { Downloads.cancel(task.id) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            DownloadStatus.ERROR, DownloadStatus.CANCELLED -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PebblePrimaryButton(
+                    text = "Retry",
+                    icon = PebbleIcons.Refresh,
+                    onClick = { Downloads.retry(task.id) },
+                    modifier = Modifier.weight(1f),
+                )
+                PebbleSecondaryButton(
+                    text = "Copy link",
+                    icon = PebbleIcons.ContentCopy,
+                    onClick = onCopy,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            else -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PebblePrimaryButton(
+                    text = "Pause",
+                    icon = PebbleIcons.Pause,
+                    onClick = onPause,
+                    modifier = Modifier.weight(1f),
+                )
+                PebbleSecondaryButton(
+                    text = "Cancel",
+                    icon = PebbleIcons.Close,
+                    onClick = { Downloads.cancel(task.id) },
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }
@@ -496,16 +619,33 @@ private fun LinkBody(
     onStart: () -> Unit,
 ) {
     val pal = pebble
-    Column {
-        Text(link, style = PebbleType.body, color = pal.accentDeep, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(24.dp))
+            .background(pal.panel)
+            .padding(16.dp),
+    ) {
+        Text(
+            link,
+            style = PebbleType.body,
+            color = pal.accentDeep,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
         Spacer(Modifier.height(6.dp))
         Text(
-            "This link was opened in Uplixa. Downloading it here keeps the file in Downloads/UplixaM3e.",
+            "Downloading it here keeps the file in Downloads/UplixaM3e.",
             style = PebbleType.caption,
             color = pal.muted,
         )
         Spacer(Modifier.height(14.dp))
-        PebblePill(text = "Download now", onClick = onStart, selected = true, icon = PebbleIcons.Download)
+        PebblePrimaryButton(
+            text = "Download now",
+            icon = PebbleIcons.Download,
+            onClick = onStart,
+            modifier = Modifier.fillMaxWidth(),
+        )
     }
 }
 
