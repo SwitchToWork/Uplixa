@@ -545,7 +545,7 @@ object Downloads {
     ): java.net.HttpURLConnection {
         val headers =
             buildMap {
-                put("Accept" to "*/*")
+                put("Accept", "*/*")
                 if (task.cookie.isNotEmpty()) put("Cookie", task.cookie)
                 if (from > 0) put("Range", "bytes=$from-")
             }

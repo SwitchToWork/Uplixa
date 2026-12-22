@@ -293,7 +293,7 @@ private fun HostCard(
             subtitle = when {
                 host.needsKey && Prefs.token.isBlank() -> "Required by ${host.name}"
                 host.mode == com.uplixam3e.net.HostMode.CUSTOM && Prefs.server.isBlank() -> "Set your server URL"
-                else -> "Change it",
+                else -> "Change it"
             },
             icon = PebbleIcons.Key,
             chevron = true,
