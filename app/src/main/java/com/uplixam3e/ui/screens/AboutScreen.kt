@@ -462,7 +462,7 @@ private fun TelegramCard(
     onJoin: () -> Unit,
 ) {
     val pal = pebble
-    var info by remember(handle) { mutableStateOf<TelegramInfo?>(null) }
+    var info by remember(handle) { mutableStateOf(TelegramDirectory.cached(handle)) }
     LaunchedEffect(handle) { info = TelegramDirectory.fetch(handle) }
 
     PebbleCard(Modifier.clickable(onClick = onJoin)) {
@@ -528,8 +528,14 @@ private fun ChannelPhoto(
     size: androidx.compose.ui.unit.Dp,
 ) {
     val pal = pebble
-    val bitmap by produceState<ImageBitmap?>(initialValue = null, url) {
-        value =
+    // Seeded from memory, so a card that scrolls back into view draws its picture on the first
+    // frame instead of flashing the placeholder while the network answers again.
+    val bitmap by produceState<ImageBitmap?>(
+        initialValue = url?.let { ImageMemory.get(it) },
+        url,
+    ) {
+        if (value != null) return@produceState
+        val loaded =
             withContext(Dispatchers.IO) {
                 url?.let { link ->
                     runCatching {
@@ -539,6 +545,8 @@ private fun ChannelPhoto(
                     }.getOrNull()
                 }
             }
+        if (loaded != null && url != null) ImageMemory.put(url, loaded)
+        value = loaded
     }
     Box(
         Modifier

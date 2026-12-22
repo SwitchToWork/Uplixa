@@ -26,6 +26,9 @@ object TelegramDirectory {
 
     private val cache = mutableMapOf<String, TelegramInfo?>()
 
+    /** The last answer for [handle], if there is one — so a re-composed card starts filled in. */
+    fun cached(handle: String): TelegramInfo? = synchronized(cache) { cache[handle] }
+
     suspend fun fetch(handle: String): TelegramInfo? =
         withContext(Dispatchers.IO) {
             synchronized(cache) { cache[handle] }?.let { return@withContext it }

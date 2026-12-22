@@ -212,8 +212,10 @@ private fun MediaThumb(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val bitmap by produceState<ImageBitmap?>(initialValue = null, file.uri) {
-        value =
+    val key = file.uri.toString()
+    val bitmap by produceState<ImageBitmap?>(initialValue = ImageMemory.get(key), file.uri) {
+        if (value != null) return@produceState
+        val loaded =
             withContext(Dispatchers.IO) {
                 runCatching {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -230,6 +232,8 @@ private fun MediaThumb(
                     }
                 }.getOrNull()
             }
+        if (loaded != null) ImageMemory.put(key, loaded)
+        value = loaded
     }
     val image = bitmap
     if (image != null) {

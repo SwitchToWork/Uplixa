@@ -113,6 +113,14 @@ object Prefs {
             bump()
         }
 
+    /** Whether the setup pages have been through once. */
+    var setupDone: Boolean
+        get() = sp.getBoolean("setupDone", false)
+        set(value) {
+            sp.edit().putBoolean("setupDone", value).apply()
+            bump()
+        }
+
     /** Which launcher icon room is in force. */
     var iconStyle: String
         get() = sp.getString("iconStyle", "light") ?: "light"

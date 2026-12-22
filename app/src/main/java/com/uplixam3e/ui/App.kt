@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uplixam3e.BuildConfig
 import com.uplixam3e.core.Prefs
+import com.uplixam3e.ui.screens.SetupScreen
 import com.uplixam3e.ui.screens.WhatsNewScreen
 import androidx.compose.foundation.background
 import com.uplixam3e.ui.pebble.PebbleDim
@@ -89,6 +90,7 @@ fun UplixaRoot() {
         val overlay = remember { OverlayState() }
         val navScroll = remember { NavScrollState() }
         // A build the user has not read the notes for announces itself once, over the page.
+        var showSetup by remember { mutableStateOf(!Prefs.setupDone) }
         var showWhatsNew by remember {
             mutableStateOf(Prefs.lastSeenWhatsNew != BuildConfig.VERSION_NAME)
         }
@@ -102,12 +104,17 @@ fun UplixaRoot() {
 
         // Back is navigation before it is exit: from any tab it returns to Upload, and only then
         // does it leave the app. Without this the gesture closed Uplixa from wherever you were.
-        BackHandler(enabled = showWhatsNew) { showWhatsNew = false }
+        // The setup pages are the only thing on screen until they are done with.
+        BackHandler(enabled = showSetup) { /* the first run is not dismissed with back */ }
+        BackHandler(enabled = showWhatsNew && !showSetup) { showWhatsNew = false }
         BackHandler(enabled = tab != Tab.UPLOAD) { tab = Tab.UPLOAD }
 
         // A new page starts with its chrome: the bar is there when you arrive, and only the
         // scrolling takes it away.
         LaunchedEffect(tab) { navScroll.reset() }
+
+        // A first run is not the place for a bar under the pages.
+        LaunchedEffect(showSetup) { if (showSetup) overlay.push() else overlay.pop() }
 
         LaunchedEffect(toast) {
             if (toast != null) {
@@ -161,7 +168,17 @@ fun UplixaRoot() {
                         )
                     }
 
-                    if (showWhatsNew) {
+                    if (showSetup) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(pebble.bg),
+                    ) {
+                        SetupScreen(onDone = { showSetup = false })
+                    }
+                }
+
+                if (showWhatsNew && !showSetup) {
                     Box(
                         Modifier
                             .fillMaxSize()

@@ -139,6 +139,10 @@ fun SettingsScreen(toast: (String, ToastTone) -> Unit) {
                 onBack = { go(Route.About, false) },
                 toast = toast,
             )
+            Route.Setup -> SetupScreen(
+                onDone = { go(Route.Hub, false) },
+                onSkip = { go(Route.Hub, false) },
+            )
             Route.WhatsNew -> WhatsNewScreen(
                 onDone = { go(Route.Hub, false) },
                 toast = toast,
@@ -164,6 +168,8 @@ private sealed interface Route {
     data object About : Route
 
     data object Developer : Route
+
+    data object Setup : Route
 
     data object WhatsNew : Route
 
@@ -258,6 +264,14 @@ private fun SettingsHub(
                             icon = PebbleIcons.Info,
                             chevron = true,
                             onClick = { onOpen(Route.About) },
+                        )
+                        PebbleDivider(startInset = PebbleDim.cardPad)
+                        PebbleNavRow(
+                            title = "Run setup again",
+                            subtitle = "The first-run pages: host, downloads, and how sharing works",
+                            icon = PebbleIcons.Apps,
+                            chevron = true,
+                            onClick = { onOpen(Route.Setup) },
                         )
                         PebbleDivider(startInset = PebbleDim.cardPad)
                         PebbleNavRow(

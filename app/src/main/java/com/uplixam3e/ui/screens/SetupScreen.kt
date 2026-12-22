@@ -1,0 +1,403 @@
+package com.uplixam3e.ui.screens
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.uplixam3e.BuildConfig
+import com.uplixam3e.core.Prefs
+import com.uplixam3e.net.Providers
+import com.uplixam3e.ui.pebble.CookieTile
+import com.uplixam3e.ui.pebble.PebbleBadge
+import com.uplixam3e.ui.pebble.PebbleCard
+import com.uplixam3e.ui.pebble.PebbleDim
+import com.uplixam3e.ui.pebble.PebbleIcons
+import com.uplixam3e.ui.pebble.PebblePopIn
+import com.uplixam3e.ui.pebble.PebblePrimaryButton
+import com.uplixam3e.ui.pebble.PebbleRoundButton
+import com.uplixam3e.ui.pebble.PebbleSecondaryButton
+import com.uplixam3e.ui.pebble.PebbleSegmented
+import com.uplixam3e.ui.pebble.PebbleToggleRow
+import com.uplixam3e.ui.theme.PebbleType
+import com.uplixam3e.ui.theme.pebble
+
+/** The setup pages, in order. */
+private enum class SetupStep(
+    val title: String,
+    val body: String,
+) {
+    WELCOME(
+        title = "Uplixa",
+        body = "Upload to twelve free hosts, download straight from a link, and share from any app.",
+    ),
+    HOST(
+        title = "Where files go",
+        body = "Pick the host new uploads go to. Every one of them is free, and the panel can change it later.",
+    ),
+    DOWNLOADS(
+        title = "How downloads run",
+        body = "One connection is the most reliable. Several beat a host that throttles a single stream.",
+    ),
+    READY(
+        title = "You're set",
+        body = "Share a file into Uplixa from any app and it uploads as a sheet over what you were doing.",
+    ),
+}
+
+/**
+ * The first run, built like Pebble's setup pages: a stage at the top with the mark in a cookie
+ * shape and its satellites popping in around it, one statement, the real controls for the step,
+ * and one large button at the foot.
+ *
+ * It is not a tour with nothing behind it — every step sets the thing it describes, and the same
+ * page can be reopened from Settings when someone wants to change their mind.
+ */
+@Composable
+fun SetupScreen(
+    onDone: () -> Unit,
+    onSkip: (() -> Unit)? = null,
+) {
+    val pal = pebble
+    val steps = SetupStep.entries
+    var index by remember { mutableStateOf(0) }
+    val step = steps[index]
+    val last = index == steps.lastIndex
+
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            // The progress rail: the current segment is wider than the rest, as Pebble's is.
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 24.dp, end = 8.dp, top = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    steps.forEachIndexed { i, _ ->
+                        val current = i == index
+                        val done = i < index
+                        Box(
+                            Modifier
+                                .weight(if (current) 2.4f else 1f)
+                                .height(6.dp)
+                                .clip(RoundedCornerShape(6.dp))
+                                .background(
+                                    when {
+                                        current -> pal.accent
+                                        done -> pal.accentDeep
+                                        else -> pal.seg
+                                    },
+                                ),
+                        )
+                    }
+                }
+                if (!last && onSkip != null) {
+                    Text(
+                        "Skip",
+                        style = PebbleType.pill,
+                        color = pal.muted,
+                        modifier =
+                            Modifier
+                                .clip(RoundedCornerShape(PebbleDim.pill))
+                                .clickable { onSkip() }
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                    )
+                }
+            }
+
+            AnimatedContent(
+                targetState = step,
+                transitionSpec = {
+                    val forward = steps.indexOf(targetState) > steps.indexOf(initialState)
+                    val direction = if (forward) 1 else -1
+                    (
+                        slideInHorizontally(tween(260)) { width -> direction * width / 3 } +
+                            fadeIn(tween(180))
+                        ) togetherWith (
+                        slideOutHorizontally(tween(200)) { width -> -direction * width / 6 } +
+                            fadeOut(tween(140))
+                        )
+                },
+                label = "setupStep",
+                modifier = Modifier.weight(1f),
+            ) { current ->
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Spacer(Modifier.height(20.dp))
+                    Stage(step = current)
+                    Spacer(Modifier.height(22.dp))
+                    Text(
+                        current.title,
+                        style = PebbleType.title,
+                        color = pal.ink,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        current.body,
+                        style = PebbleType.body,
+                        color = pal.muted,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(22.dp))
+                    when (current) {
+                        SetupStep.WELCOME -> WelcomeFacts()
+                        SetupStep.HOST -> HostChoice()
+                        SetupStep.DOWNLOADS -> DownloadChoice()
+                        SetupStep.READY -> ReadyCard()
+                    }
+                    Spacer(Modifier.height(20.dp))
+                }
+            }
+
+            // The one action, at the foot, where a thumb already is.
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = PebbleDim.gutter)
+                    .padding(bottom = 20.dp, top = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                PebblePrimaryButton(
+                    text = if (last) "Start using Uplixa" else "Continue",
+                    icon = if (last) PebbleIcons.Check else PebbleIcons.ArrowForward,
+                    onClick = {
+                        if (last) {
+                            Prefs.setupDone = true
+                            onDone()
+                        } else {
+                            index += 1
+                        }
+                    },
+                )
+                if (index > 0) {
+                    PebbleSecondaryButton(
+                        text = "Back",
+                        icon = PebbleIcons.ArrowBackIosNew,
+                        onClick = { index -= 1 },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The hero: the mark in its cookie, with three satellites popping in around it. */
+@Composable
+private fun Stage(step: SetupStep) {
+    val pal = pebble
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(196.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        val heroIcon =
+            when (step) {
+                SetupStep.WELCOME -> PebbleIcons.CloudUpload
+                SetupStep.HOST -> PebbleIcons.CloudDone
+                SetupStep.DOWNLOADS -> PebbleIcons.Download
+                SetupStep.READY -> PebbleIcons.Check
+            }
+        CookieTile(
+            icon = heroIcon,
+            size = 96.dp,
+            color = pal.accent,
+            tint = pal.onAccent,
+            iconSize = 44.dp,
+        )
+        PebblePopIn(index = 1, modifier = Modifier.offset(x = (-104).dp, y = (-54).dp)) {
+            CookieTile(
+                icon = PebbleIcons.Link,
+                size = 52.dp,
+                color = pal.soft,
+                tint = pal.accentDeep,
+                iconSize = 22.dp,
+            )
+        }
+        PebblePopIn(index = 2, modifier = Modifier.offset(x = 108.dp, y = (-58).dp)) {
+            CookieTile(
+                icon = PebbleIcons.Share,
+                size = 44.dp,
+                color = pal.soft,
+                tint = pal.accentDeep,
+                iconSize = 20.dp,
+            )
+        }
+        PebblePopIn(index = 3, modifier = Modifier.offset(x = 104.dp, y = 58.dp)) {
+            CookieTile(
+                icon = PebbleIcons.Storage,
+                size = 56.dp,
+                color = pal.soft,
+                tint = pal.accentDeep,
+                iconSize = 24.dp,
+            )
+        }
+    }
+}
+
+@Composable
+private fun WelcomeFacts() {
+    val pal = pebble
+    PebbleCard {
+        Column(Modifier.padding(PebbleDim.cardPad)) {
+            listOf(
+                "Twelve hosts" to "From GoFile's no fixed limit to file.io's 2 GB.",
+                "Links that last" to "The link is copied the moment an upload lands.",
+                "Nothing hidden" to "No account, no tracking, no store listing.",
+            ).forEachIndexed { i, (title, body) ->
+                if (i > 0) Spacer(Modifier.height(12.dp))
+                Text(title, style = PebbleType.row, color = pal.ink)
+                Text(body, style = PebbleType.body, color = pal.muted)
+            }
+        }
+    }
+}
+
+@Composable
+private fun HostChoice() {
+    val pal = pebble
+    val chosen = Prefs.provider
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Providers.groups.forEach { (category, hosts) ->
+            Text(category, style = PebbleType.label, color = pal.muted, modifier = Modifier.padding(top = 6.dp))
+            hosts.forEach { host ->
+                val on = host.id == chosen
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(PebbleDim.panel))
+                        .background(if (on) pal.soft else pal.card)
+                        .clickable { Prefs.provider = host.id }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier
+                            .size(20.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(if (on) pal.accent else pal.seg),
+                    )
+                    Spacer(Modifier.width(12.dp))
+                    Column(Modifier.weight(1f)) {
+                        Text(host.name, style = PebbleType.row, color = pal.ink, maxLines = 1)
+                        Text(
+                            host.limit,
+                            style = PebbleType.body,
+                            color = pal.muted,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun DownloadChoice() {
+    val pal = pebble
+    val parts = listOf(1, 4, 8, 16)
+    val concurrent = listOf(1, 2, 3, 5)
+    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        PebbleCard {
+            Column(Modifier.padding(PebbleDim.cardPad)) {
+                Text("Parts per file", style = PebbleType.row, color = pal.ink)
+                Spacer(Modifier.height(10.dp))
+                PebbleSegmented(
+                    options = parts.map { if (it == 1) "1 (off)" else "$it" },
+                    selected = parts.indexOf(Prefs.parts).coerceAtLeast(0),
+                    onSelect = { Prefs.parts = parts[it] },
+                )
+                Spacer(Modifier.height(14.dp))
+                Text("Downloads at once", style = PebbleType.row, color = pal.ink)
+                Spacer(Modifier.height(10.dp))
+                PebbleSegmented(
+                    options = concurrent.map { "$it" },
+                    selected = concurrent.indexOf(Prefs.concurrent).coerceAtLeast(0),
+                    onSelect = { Prefs.concurrent = concurrent[it] },
+                )
+            }
+            PebbleToggleRow(
+                icon = PebbleIcons.Wifi,
+                title = "Wi-Fi only",
+                subtitle = "Refuses to download over mobile data.",
+                checked = Prefs.wifiOnly,
+                onCheckedChange = { Prefs.wifiOnly = it },
+            )
+        }
+    }
+}
+
+@Composable
+private fun ReadyCard() {
+    val pal = pebble
+    PebbleCard {
+        Column(Modifier.padding(PebbleDim.cardPad)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                CookieTile(
+                    icon = PebbleIcons.CloudUpload,
+                    size = 44.dp,
+                    color = pal.soft,
+                    tint = pal.accentDeep,
+                    iconSize = 20.dp,
+                )
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Share into Uplixa", style = PebbleType.row, color = pal.ink)
+                    Text(
+                        "From Gallery, Files or any app's share sheet.",
+                        style = PebbleType.body,
+                        color = pal.muted,
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                PebbleBadge("v${BuildConfig.VERSION_NAME}")
+                PebbleBadge("${Providers.all.size} hosts")
+                PebbleBadge("No account")
+            }
+        }
+    }
+}
