@@ -36,6 +36,7 @@ import com.uplixam3e.ui.screens.UploadScreen
 import com.uplixam3e.ui.theme.PaletteId
 import com.uplixam3e.ui.theme.ThemeMode
 import com.uplixam3e.ui.theme.UplixaTheme
+import kotlinx.coroutines.delay
 
 /** The five pages, in the order the nav bar shows them. */
 enum class Tab(
