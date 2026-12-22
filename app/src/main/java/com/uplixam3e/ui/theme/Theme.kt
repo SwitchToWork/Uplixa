@@ -207,7 +207,14 @@ private fun SystemBars(pal: PebblePal) {
         val controller = WindowCompat.getInsetsController(window, view)
         controller.isAppearanceLightStatusBars = !pal.dark
         controller.isAppearanceLightNavigationBars = !pal.dark
-        runCatching { window.setBackgroundDrawable(ColorDrawable(pal.bg.toArgb())) }
+        // A translucent window (the share panel) draws the app underneath it: painting the palette
+        // here would fill that window solid and hide it. Every other window wants the colour, so a
+        // cold start does not flash white before Compose draws.
+        if (paintWindowBackground) {
+            runCatching { window.setBackgroundDrawable(ColorDrawable(pal.bg.toArgb())) }
+        } else {
+            runCatching { window.setBackgroundDrawable(ColorDrawable(android.graphics.Color.TRANSPARENT)) }
+        }
     }
 }
 

@@ -121,6 +121,8 @@ fun PanelScreen(
         palette = PaletteId.fromKey(Prefs.palette),
         mode = ThemeMode.fromKey(Prefs.themeMode),
         accentKey = Prefs.accent,
+        // The sheet is drawn over whatever app the user shared from: this window must not be painted.
+        paintWindowBackground = false,
     ) {
         Box(Modifier.fillMaxSize()) {
             PebbleSheet(onDismiss = onDismiss) {

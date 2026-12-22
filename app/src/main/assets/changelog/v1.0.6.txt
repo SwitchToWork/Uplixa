@@ -1,0 +1,9 @@
+VERSION: 1.0.6
+DATE: 2026-12-23
+STATUS: released
+
+The panel's window
+
+- The share panel is see-through again. Its window was being painted with the palette's background — black in a dark room — so the app underneath was hidden and the sheet floated on a solid rectangle.
+- The theme paints a window background only where a window should have one; the panel asks for none, and sets itself transparent before Compose draws.
+- The scrim still dims what is behind the sheet, which is the point: you can see where you came from.

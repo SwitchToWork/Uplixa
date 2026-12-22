@@ -3,6 +3,21 @@
 Everything that has shipped. The app carries the same notes in `app/src/main/assets/changelog/`,
 one file per release, under **Settings → App → Changelog** (and **About → Changelog**).
 
+## 1.0.6 — 2026-12-23
+
+The panel's window.
+
+- The share panel is see-through again: its window was being painted with the palette's background,
+  so the app underneath was hidden and the sheet floated on a solid rectangle.
+- The theme paints a window background only where a window should have one; the panel asks for none.
+
+## 1.0.5 — 2026-12-23
+
+The changelog.
+
+- One file per release under `assets/changelog/`, parsed by `core/Changelog.kt` and sorted by version
+  numbers, with a searchable page at Settings → App → Changelog and About → Changelog.
+
 ## 1.0.4 — 2026-12-23
 
 Setup, finished.

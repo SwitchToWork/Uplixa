@@ -47,6 +47,9 @@ class PanelActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        // Translucent from the first frame, so the app behind is visible even before the sheet draws.
+        window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
         // The window is only a frame for the sheet; the app underneath stays visible around it.
         window.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
         window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND)
