@@ -34,6 +34,7 @@ import com.uplixam3e.core.Release
 import com.uplixam3e.core.Releases
 import com.uplixam3e.ui.pebble.CookieTile
 import com.uplixam3e.ui.pebble.PebbleBadge
+import com.uplixam3e.ui.pebble.OverlayScope
 import com.uplixam3e.ui.pebble.PebbleCard
 import com.uplixam3e.ui.pebble.PebbleDim
 import com.uplixam3e.ui.pebble.PebbleIcons
@@ -61,6 +62,8 @@ fun WhatsNewScreen(
 ) {
     val pal = pebble
     var releases by remember { mutableStateOf(listOf(BuiltInNotes.current)) }
+    // This page is a component over the tabs: the bar steps aside while it is open.
+    OverlayScope()
     var loading by remember { mutableStateOf(true) }
     var expanded by remember { mutableStateOf(setOf<String>()) }
 

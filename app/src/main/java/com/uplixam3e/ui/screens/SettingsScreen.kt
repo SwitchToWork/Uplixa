@@ -57,6 +57,7 @@ import com.uplixam3e.core.applyLauncherIcon
 import com.uplixam3e.core.Prefs
 import com.uplixam3e.net.Providers
 import com.uplixam3e.ui.pebble.PebbleBadge
+import com.uplixam3e.ui.pebble.OverlayScope
 import com.uplixam3e.ui.pebble.PebbleCard
 import com.uplixam3e.ui.pebble.PebbleDim
 import com.uplixam3e.ui.pebble.PebbleDivider
@@ -345,6 +346,9 @@ private fun SectionPage(
     toast: (String, ToastTone) -> Unit,
     onBack: () -> Unit,
 ) {
+    // A section is a page over the hub: no bar under it.
+    OverlayScope()
+
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
         contentPadding = PaddingValues(bottom = PebbleDim.navClearance),

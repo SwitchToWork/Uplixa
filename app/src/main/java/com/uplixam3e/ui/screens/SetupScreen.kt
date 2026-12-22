@@ -41,6 +41,7 @@ import com.uplixam3e.core.Prefs
 import com.uplixam3e.net.Providers
 import com.uplixam3e.ui.pebble.CookieTile
 import com.uplixam3e.ui.pebble.PebbleBadge
+import com.uplixam3e.ui.pebble.OverlayScope
 import com.uplixam3e.ui.pebble.PebbleCard
 import com.uplixam3e.ui.pebble.PebbleDim
 import com.uplixam3e.ui.pebble.PebbleIcons
@@ -91,6 +92,8 @@ fun SetupScreen(
 ) {
     val pal = pebble
     val steps = SetupStep.entries
+    // This page is a component over the tabs: the bar steps aside while it is open.
+    OverlayScope()
     var index by remember { mutableStateOf(0) }
     val step = steps[index]
     val last = index == steps.lastIndex

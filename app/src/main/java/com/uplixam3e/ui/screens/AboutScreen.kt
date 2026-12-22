@@ -51,6 +51,7 @@ import com.uplixam3e.core.TelegramDirectory
 import com.uplixam3e.core.TelegramInfo
 import com.uplixam3e.ui.pebble.CookieTile
 import com.uplixam3e.ui.pebble.PebbleBadge
+import com.uplixam3e.ui.pebble.OverlayScope
 import com.uplixam3e.ui.pebble.PebbleCard
 import com.uplixam3e.ui.pebble.PebbleDialog
 import com.uplixam3e.ui.pebble.PebbleDim
@@ -85,6 +86,9 @@ fun AboutScreen(
     val uri = LocalUriHandler.current
     var dialog by remember { mutableStateOf<AboutDialog?>(null) }
     val open: (String) -> Unit = { link -> runCatching { uri.openUri(link) } }
+
+    // A page over the tabs: the bar steps aside while it is open.
+    OverlayScope()
 
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),
@@ -290,6 +294,8 @@ fun DeveloperScreen(
     val context = LocalContext.current
     val uri = LocalUriHandler.current
     val open: (String) -> Unit = { link -> runCatching { uri.openUri(link) } }
+
+    OverlayScope()
 
     LazyColumn(
         modifier = Modifier.fillMaxWidth(),

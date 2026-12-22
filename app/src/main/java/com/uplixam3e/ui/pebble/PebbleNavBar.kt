@@ -56,25 +56,6 @@ data class PebbleTab(
  * lighter top edge and a hairline rim. It sits over the page the way a sheet of glass does, and it
  * looks the same on every phone.
  */
-@Composable
-fun Modifier.pebbleGlass(
-    shape: Shape = RoundedCornerShape(PebbleDim.pill),
-    tint: Color = pebble.card,
-    border: Color = pebble.hair,
-    elevated: Boolean = true,
-): Modifier {
-    val fill =
-        remember(tint) {
-            Brush.verticalGradient(
-                listOf(tint.copy(alpha = 0.94f), tint.copy(alpha = 0.86f)),
-            )
-        }
-    return this
-        .then(if (elevated) Modifier.shadow(10.dp, shape, clip = false) else Modifier)
-        .clip(shape)
-        .background(fill)
-        .border(1.dp, border, shape)
-}
 
 /**
  * The floating bar at the foot of the page: a glass pill, five tabs, and a wash under the one in
@@ -99,7 +80,12 @@ fun PebbleNavBar(
                 .navigationBarsPadding()
                 .padding(horizontal = PebbleDim.gutter, vertical = 8.dp)
                 .height(70.dp)
-                .pebbleGlass(tint = pal.card, border = pal.hair)
+                // A solid slab, not glass: the bar sits over a list that scrolls, and a translucent
+                // surface made the labels fight the rows behind them.
+                .shadow(6.dp, RoundedCornerShape(PebbleDim.pill), clip = false)
+                .clip(RoundedCornerShape(PebbleDim.pill))
+                .background(pal.card)
+                .border(1.dp, pal.hair, RoundedCornerShape(PebbleDim.pill))
                 .padding(horizontal = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp),
