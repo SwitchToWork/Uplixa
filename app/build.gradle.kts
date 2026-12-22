@@ -17,8 +17,10 @@ android {
         applicationId = "com.uplixam3e"
         minSdk = 26
         targetSdk = 36
-        versionCode = 11
-        versionName = "1.8.0"
+        // The public version restarts at 1.0.0 with the rebrand. versionCode must keep climbing:
+        // Android refuses to install a build whose code is lower than the one already there.
+        versionCode = 12
+        versionName = "1.0.0"
         vectorDrawables {
             useSupportLibrary = true
         }

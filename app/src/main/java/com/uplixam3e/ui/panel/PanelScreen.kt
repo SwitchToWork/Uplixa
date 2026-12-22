@@ -191,10 +191,13 @@ fun PanelScreen(
                 PebbleToast(
                     text = message.first,
                     tone = message.second,
+                    // The sheet owns the foot of the screen; a confirmation belongs above it, where
+                    // it cannot cover the button the user is about to press.
                     modifier =
                         Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(horizontal = PebbleDim.gutter, vertical = 24.dp),
+                            .align(Alignment.TopCenter)
+                            .padding(horizontal = PebbleDim.gutter)
+                            .padding(top = 64.dp),
                 )
             }
         }

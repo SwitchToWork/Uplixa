@@ -33,6 +33,8 @@ import com.uplixam3e.ui.pebble.PebbleDim
 import com.uplixam3e.ui.pebble.PebbleIcons
 import com.uplixam3e.ui.pebble.PebbleNavBar
 import com.uplixam3e.ui.pebble.LocalOverlayState
+import com.uplixam3e.ui.pebble.NavScrollState
+import com.uplixam3e.ui.pebble.navScrollReporter
 import com.uplixam3e.ui.pebble.OverlayState
 import com.uplixam3e.ui.pebble.PebblePage
 import com.uplixam3e.ui.pebble.PebbleTab
@@ -85,6 +87,7 @@ fun UplixaRoot() {
         accentKey = look.accent,
     ) {
         val overlay = remember { OverlayState() }
+        val navScroll = remember { NavScrollState() }
         // A build the user has not read the notes for announces itself once, over the page.
         var showWhatsNew by remember {
             mutableStateOf(Prefs.lastSeenWhatsNew != BuildConfig.VERSION_NAME)
@@ -101,6 +104,10 @@ fun UplixaRoot() {
         // does it leave the app. Without this the gesture closed Uplixa from wherever you were.
         BackHandler(enabled = showWhatsNew) { showWhatsNew = false }
         BackHandler(enabled = tab != Tab.UPLOAD) { tab = Tab.UPLOAD }
+
+        // A new page starts with its chrome: the bar is there when you arrive, and only the
+        // scrolling takes it away.
+        LaunchedEffect(tab) { navScroll.reset() }
 
         LaunchedEffect(toast) {
             if (toast != null) {
@@ -123,7 +130,8 @@ fun UplixaRoot() {
                         modifier =
                             Modifier
                                 .fillMaxSize()
-                                .statusBarsPadding(),
+                                .statusBarsPadding()
+                                .navScrollReporter(navScroll),
                     ) { current ->
                         when (current) {
                             Tab.UPLOAD -> UploadScreen(toast = showToast)
@@ -141,7 +149,7 @@ fun UplixaRoot() {
                     // The bar belongs to the page: while a sheet or picker is open it steps aside,
                     // and comes back the moment the last one closes.
                     AnimatedVisibility(
-                        visible = !overlay.open,
+                        visible = navScroll.visible && !overlay.open,
                         enter = slideInVertically(tween(220)) { height -> height } + fadeIn(tween(160)),
                         exit = slideOutVertically(tween(180)) { height -> height } + fadeOut(tween(120)),
                         modifier = Modifier.align(Alignment.BottomCenter),
