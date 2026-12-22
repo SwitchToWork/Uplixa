@@ -250,7 +250,7 @@ fun UplixaTheme(
             colorScheme = scheme,
             typography = typography,
             shapes = shapes,
-            // Material 3's expressive motion, the same scheme PebbleTube sets: springs for anything
+            // Material 3's expressive motion, the same scheme Pebble sets: springs for anything
             // that moves through space, shorter fades for anything that only changes appearance.
             motionScheme = MotionScheme.expressive(),
             content = content,

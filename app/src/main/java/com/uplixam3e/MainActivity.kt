@@ -27,7 +27,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         setContent {
-            LaunchedEffect(Unit) { Logs.add("app", "Uplixa M3e opened") }
+            LaunchedEffect(Unit) { Logs.add("app", "Uplixa opened") }
             UplixaRoot()
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

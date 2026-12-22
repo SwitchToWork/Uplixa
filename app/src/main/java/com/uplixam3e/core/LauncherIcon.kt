@@ -7,7 +7,7 @@ import android.content.pm.PackageManager
 /**
  * The launcher icon's six rooms.
  *
- * Each one is an `<activity-alias>` in the manifest with its own icon, exactly as PebbleTube does
+ * Each one is an `<activity-alias>` in the manifest with its own icon, exactly as Pebble does
  * it: Android will not let an app change its own icon at runtime, but it will let it enable one
  * launcher entry and disable the others. The glyph is the same drawing in all six — only the field
  * behind it changes, so the icon on the home screen can match the palette in use.

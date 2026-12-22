@@ -50,7 +50,7 @@ object Releases {
                         API,
                         mapOf(
                             "Accept" to "application/vnd.github+json",
-                            "User-Agent" to "UplixaM3e/${BuildConfig.VERSION_NAME}",
+                            "User-Agent" to "Uplixa/${BuildConfig.VERSION_NAME}",
                         ),
                     )
                 if (!reply.ok) throw IllegalStateException("GitHub answered HTTP ${reply.code}")
@@ -95,7 +95,7 @@ object BuiltInNotes {
     val current: Release =
         Release(
             tag = "v${BuildConfig.VERSION_NAME}",
-            title = "Uplixa M3e ${BuildConfig.VERSION_NAME}",
+            title = "Uplixa ${BuildConfig.VERSION_NAME}",
             published = "",
             pageUrl = Developer.GITHUB + "/releases",
             apkUrl = null,

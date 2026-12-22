@@ -32,6 +32,6 @@ class UplixaApp : Application() {
         }
         UploadEngine.onActivityChanged = keepAlive
         Downloads.onActivityChanged = keepAlive
-        Logs.add("app", "Uplixa M3e started")
+        Logs.add("app", "Uplixa started")
     }
 }

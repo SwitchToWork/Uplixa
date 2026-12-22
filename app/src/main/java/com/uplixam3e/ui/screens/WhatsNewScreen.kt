@@ -49,7 +49,7 @@ import com.uplixam3e.ui.theme.pebble
 /**
  * What changed, newest first.
  *
- * Built like PebbleTube's: one statement at the top with the mark in a cookie tile, then a card per
+ * Built like Pebble's: one statement at the top with the mark in a cookie tile, then a card per
  * release, then one large button at the foot. The build in the user's hand is always first and
  * always present — the older ones come from GitHub and may not load at all on a bad connection,
  * which is exactly when a changelog is least useful empty.

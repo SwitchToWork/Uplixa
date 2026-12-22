@@ -26,7 +26,7 @@ class TransferService : Service() {
         Notifier.ensureChannels(this)
         startForeground(
             Notifier.ID_ONGOING,
-            Notifier.ongoing(this, "Uplixa M3e", "Preparing…", null),
+            Notifier.ongoing(this, "Uplixa", "Preparing…", null),
         )
         instance = this
     }

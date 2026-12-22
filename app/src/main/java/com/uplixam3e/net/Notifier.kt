@@ -139,7 +139,7 @@ object Notifier {
             NotificationCompat.Builder(context, CH_DONE)
                 .setSmallIcon(R.drawable.ic_launcher_foreground)
                 .setContentTitle(name)
-                .setContentText("Saved to Downloads/UplixaM3e")
+                .setContentText("Saved to Downloads/Uplixa")
                 .setAutoCancel(true)
                 .setContentIntent(open)
                 .build()

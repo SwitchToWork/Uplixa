@@ -87,7 +87,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Settings: a hub of focused pages, PebbleTube's way.
+ * Settings: a hub of focused pages, Pebble's way.
  *
  * The hub is a search field over three groups, and every row says what the page it opens *does* —
  * "Sage · Dark" under Appearance, "GoFile · No fixed limit" under Uploads. A section is a page of
@@ -215,7 +215,7 @@ private fun SettingsHub(
     ) {
         item {
             PebbleTopBar(
-                eyebrow = "Uplixa M3e · v${BuildConfig.VERSION_NAME}",
+                eyebrow = "Uplixa · v${BuildConfig.VERSION_NAME}",
                 title = "Settings",
             )
         }

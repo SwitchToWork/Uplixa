@@ -26,7 +26,7 @@ import java.io.FileOutputStream
  */
 object Wormhole {
     private const val API = "https://wormhole.app/api"
-    private const val UA = "UplixaM3e/1.0"
+    private const val UA = "Uplixa/1.0"
 
     data class Result(
         val ok: Boolean,

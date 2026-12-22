@@ -32,7 +32,7 @@ import com.uplixam3e.ui.theme.PebbleType
 import kotlinx.coroutines.delay
 
 /**
- * Material 3's expressive shapes, as PebbleTube uses them.
+ * Material 3's expressive shapes, as Pebble uses them.
  *
  * A "cookie" is one of Material's nine-lobed polygons. Two things are done with it here: a square
  * tile that arrives as a circle and settles into its cookie, and a clip that any square element can

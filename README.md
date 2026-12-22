@@ -1,9 +1,9 @@
-# Uplixa M3e
+# Uplixa
 
 Upload to twelve free hosts, download straight from a link, and share from any app —
-as a native Kotlin app, drawn in PebbleTube's design language.
+as a native Kotlin app, drawn in Pebble's design language.
 
-**Package:** `com.uplixam3e` · **Version:** 1.6.0 · **Licence:** GPL-3.0
+**Package:** `com.uplixam3e` · **Version:** 1.7.0 · **Licence:** GPL-3.0
 
 This is a full rewrite of [Uplixa](https://github.com/SwitchToWork/Uplixa) 3.6.1, which was a Java
 app with a WebView for its interface. Every screen here is Compose, and every transfer engine is
@@ -42,7 +42,7 @@ the saved file as its action.
 
 ## The look
 
-PebbleTube's design language, carried over rather than imitated:
+Pebble's design language, carried over rather than imitated:
 
 - **Palette roles, not colours.** A screen asks for a *card*, a *panel*, *ink*, *muted ink* and a
   *hairline*; the palette decides what those are. Eighteen palettes, each with a light, a dark and a
@@ -55,7 +55,7 @@ PebbleTube's design language, carried over rather than imitated:
 - **One voice for popups:** a drag-to-dismiss sheet, a pill-button dialog, and a small bar for
   "Link copied". No Material snackbars, no stock bottom sheets.
 
-Motion is the same three specs PebbleTube uses: a critically damped spring for a page, a 300 ms
+Motion is the same three specs Pebble uses: a critically damped spring for a page, a 300 ms
 fade-through for a tab, a 200 ms tween for a control changing state.
 
 ## Build

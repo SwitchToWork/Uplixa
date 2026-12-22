@@ -70,7 +70,7 @@ import java.net.URL
 /**
  * About: what this app is, who made it, and every way to reach them.
  *
- * The order is deliberate and follows PebbleTube's: the app first (a name and a version you can
+ * The order is deliberate and follows Pebble's: the app first (a name and a version you can
  * quote in a bug report), then the two Telegram rooms, then the person, then the project, then the
  * licence and the device. Nothing here needs the app to be online — every line is already in it.
  */
@@ -591,10 +591,11 @@ private const val CHANGELOG =
         "Google Drive, the share sheet and the notification."
 
 private const val NOTICES =
-    "Uplixa M3e — Copyright (C) 2026 SwitchToWork. Licensed under GPL-3.0.\n\n" +
-        "Design language: PebbleTube (GPL-3.0) — palette roles, type scale, three radii, component " +
+    "Uplixa — Copyright (C) 2026 SwitchToWork. Licensed under GPL-3.0.\n\n" +
+        "Design language: Pebble, carried over from PebbleTube (GPL-3.0) — palette roles, type "
+        "scale, three radii, component " +
         "vocabulary and motion.\n\n" +
-        "Typeface: OneGit Sans, bundled with PebbleTube.\n\n" +
+        "Typeface: OneGit Sans, bundled with Pebble.\n\n" +
         "Icons: Material Symbols Rounded (Apache 2.0), from google/material-design-icons.\n\n" +
         "Transfer engines: a Kotlin port of Uplixa 3.6.1 — the hosts, the segmented downloader, " +
         "Wormhole's RFC 8188 encryption and the Drive upload."

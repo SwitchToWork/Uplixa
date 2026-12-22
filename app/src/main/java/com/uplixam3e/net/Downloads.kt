@@ -602,7 +602,7 @@ object Downloads {
 
     /**
      * Opens somewhere to put the file: the public Downloads folder through MediaStore on Android 10
-     * and up, and a plain file under Download/UplixaM3e on older phones.
+     * and up, and a plain file under Download/Uplixa on older phones.
      */
     private fun openDestination(task: DownloadTask): Destination? {
         val name = Fmt.safeName(task.name, "file")
@@ -612,7 +612,7 @@ object Downloads {
                 ContentValues().apply {
                     put(MediaStore.MediaColumns.DISPLAY_NAME, name)
                     put(MediaStore.MediaColumns.MIME_TYPE, task.mime.ifEmpty { "application/octet-stream" })
-                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/UplixaM3e")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/Uplixa")
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }
             val uri = runCatching { resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) }.getOrNull() ?: return null
@@ -640,7 +640,7 @@ object Downloads {
             )
         }
 
-        val folder = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "UplixaM3e")
+        val folder = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Uplixa")
         if (!folder.exists() && !folder.mkdirs()) return null
         val file = File(folder, name)
         val raf = RandomAccessFile(file, "rw")

@@ -8,7 +8,7 @@ package com.uplixam3e.core
  * details" button copies, so what a user pastes into a chat is exactly what the app shows.
  */
 object Developer {
-    const val APP = "Uplixa M3e"
+    const val APP = "Uplixa"
     const val NAME = "BonkerUnkil (Bonki)"
     const val ROLE = "Age 20 · Prompt Engineering · Android Debugging · UI/UX Designer"
     const val OWNER = "MockUpToAlive"
@@ -32,7 +32,7 @@ object Developer {
         listOf(
             "Language" to "Kotlin",
             "Interface" to "Jetpack Compose",
-            "Design" to "PebbleTube's design language",
+            "Design" to "Pebble's design language",
             "Typeface" to "OneGit Sans",
             "Icons" to "Material Symbols Rounded",
             "Networking" to "HttpURLConnection — no SDKs",

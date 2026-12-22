@@ -216,7 +216,7 @@ private fun Header(
         )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text("Uplixa M3e", style = PebbleType.eyebrow, color = pal.muted)
+            Text("Uplixa", style = PebbleType.eyebrow, color = pal.muted)
             Text(title, style = PebbleType.title, color = pal.ink, maxLines = 1)
         }
         PebbleRoundButton(
@@ -635,7 +635,7 @@ private fun LinkBody(
         )
         Spacer(Modifier.height(6.dp))
         Text(
-            "Downloading it here keeps the file in Downloads/UplixaM3e.",
+            "Downloading it here keeps the file in Downloads/Uplixa.",
             style = PebbleType.caption,
             color = pal.muted,
         )

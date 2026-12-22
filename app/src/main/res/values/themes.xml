@@ -2,7 +2,7 @@
 <resources>
     <!-- The window is only a frame: every colour the user sees is drawn by Compose, from the
          palette in force, so nothing here may paint a surface of its own. -->
-    <style name="Theme.UplixaM3e" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.Uplixa" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/page</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
@@ -15,7 +15,7 @@
         sheet, the scrim and the motion all come from Compose, so this window only has to get out of
         the way and let the app underneath show around the card.
     -->
-    <style name="Theme.UplixaM3e.Panel" parent="android:Theme.Material.NoActionBar">
+    <style name="Theme.Uplixa.Panel" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowIsTranslucent">true</item>
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:backgroundDimEnabled">false</item>

@@ -109,7 +109,7 @@ fun UpdateScreen(
     ) {
         item {
             PebbleTopBar(
-                eyebrow = "Uplixa M3e",
+                eyebrow = "Uplixa",
                 title = "Update",
                 onBack = onBack,
             )
@@ -128,7 +128,7 @@ fun UpdateScreen(
                     iconSize = 36.dp,
                 )
                 Spacer(Modifier.height(16.dp))
-                Text("Uplixa M3e", style = PebbleType.title, color = pal.ink, textAlign = TextAlign.Center)
+                Text("Uplixa", style = PebbleType.title, color = pal.ink, textAlign = TextAlign.Center)
                 Spacer(Modifier.height(4.dp))
                 Text(
                     "v${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
@@ -256,7 +256,7 @@ fun UpdateScreen(
                 )
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    "Builds are published on GitHub. Uplixa M3e has no store listing and no silent updates: " +
+                    "Builds are published on GitHub. Uplixa has no store listing and no silent updates: " +
                         "the APK you install is the one you chose to download.",
                     style = PebbleType.caption,
                     color = pal.muted,

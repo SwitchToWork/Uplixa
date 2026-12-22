@@ -120,7 +120,7 @@ object Http {
         headers: Map<String, String> = emptyMap(),
         io: SendIo = SendIo(),
     ): Resp {
-        val boundary = "----UplixaM3e" + System.currentTimeMillis().toString(16)
+        val boundary = "----Uplixa" + System.currentTimeMillis().toString(16)
         val safeName = fileName.replace("\"", "_").replace("\r", " ").replace("\n", " ")
         val head =
             buildString {

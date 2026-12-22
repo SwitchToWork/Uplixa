@@ -80,7 +80,7 @@ fun Modifier.pebbleGlass(
  * The floating bar at the foot of the page: a glass pill, five tabs, and a wash under the one in
  * force.
  *
- * The chosen tab takes the wash and the deeper accent for its glyph and name, exactly as PebbleTube's
+ * The chosen tab takes the wash and the deeper accent for its glyph and name, exactly as Pebble's
  * nav bar does. It is the app's one floating thing: everything else scrolls under it, and
  * [PebbleDim.navClearance] is the room it needs.
  */

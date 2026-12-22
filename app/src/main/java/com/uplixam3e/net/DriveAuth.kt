@@ -67,7 +67,7 @@ class DriveAuth {
                 }
             val html =
                 "<html><body style=\"font-family:sans-serif;text-align:center;padding:40px\">" +
-                    "<h3>Uplixa M3e</h3><p>" + message + "</p></body></html>"
+                    "<h3>Uplixa</h3><p>" + message + "</p></body></html>"
             val bytes = html.toByteArray(Charsets.UTF_8)
             val out: OutputStream = client.getOutputStream()
             out.write(

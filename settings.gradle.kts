@@ -1,4 +1,4 @@
-// Maven Central is read through Google's copy of it first, as PebbleTube does: Maven Central answers
+// Maven Central is read through Google's copy of it first, as Pebble does: Maven Central answers
 // GitHub's shared runner addresses with HTTP 429, which fails CI builds.
 pluginManagement {
     repositories {
@@ -24,5 +24,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "UplixaM3e"
+rootProject.name = "Uplixa"
 include(":app")

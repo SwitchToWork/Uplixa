@@ -1,5 +1,5 @@
 /**
- * Uplixa M3e (C) 2026
+ * Uplixa (C) 2026
  * Licensed under GPL-3.0
  */
 

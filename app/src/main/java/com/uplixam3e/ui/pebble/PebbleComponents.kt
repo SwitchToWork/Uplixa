@@ -1,8 +1,8 @@
 /**
- * Uplixa M3e (C) 2026
+ * Uplixa (C) 2026
  * Licensed under GPL-3.0
  *
- * The shared pieces every screen is built from, drawn the way PebbleTube draws them.
+ * The shared pieces every screen is built from, drawn the way Pebble draws them.
  */
 
 package com.uplixam3e.ui.pebble
@@ -885,7 +885,7 @@ fun PebblePopIn(
     content: @Composable () -> Unit,
 ) {
     val pop = remember { Animatable(0f) }
-    // The scheme's own spatial spring, and PebbleTube's 70 ms between rows.
+    // The scheme's own spatial spring, and Pebble's 70 ms between rows.
     val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     LaunchedEffect(Unit) {
         delay(index.coerceAtMost(12) * POP_IN_STAGGER_MS)
