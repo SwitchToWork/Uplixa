@@ -198,7 +198,10 @@ private fun schemeOf(pal: PebblePal): ColorScheme {
  * exactly the white flash a dark theme is supposed to avoid.
  */
 @Composable
-private fun SystemBars(pal: PebblePal) {
+private fun SystemBars(
+    pal: PebblePal,
+    paintWindowBackground: Boolean = true,
+) {
     val view = LocalView.current
     val context = LocalContext.current
     val window = (context as? Activity)?.window
@@ -229,6 +232,8 @@ fun UplixaTheme(
     palette: PaletteId = PaletteId.SAGE,
     mode: ThemeMode = ThemeMode.SYSTEM,
     accentKey: String? = "palette",
+    /** False for a window that must stay see-through, such as the share panel. */
+    paintWindowBackground: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -250,7 +255,7 @@ fun UplixaTheme(
     val typography = pebbleTypography()
     val shapes = pebbleShapes()
 
-    SystemBars(pal)
+    SystemBars(pal, paintWindowBackground)
 
     CompositionLocalProvider(LocalPebblePal provides pal) {
         MaterialTheme(
