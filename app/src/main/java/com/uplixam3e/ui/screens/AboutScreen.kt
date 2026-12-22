@@ -80,6 +80,7 @@ fun AboutScreen(
     onBack: (() -> Unit)?,
     onOpenDeveloper: () -> Unit,
     onOpenWhatsNew: () -> Unit,
+    onOpenChangelog: () -> Unit,
     toast: (String, ToastTone) -> Unit,
 ) {
     val context = LocalContext.current
@@ -170,6 +171,14 @@ fun AboutScreen(
                         icon = PebbleIcons.Person,
                         chevron = true,
                         onClick = onOpenDeveloper,
+                    )
+                    PebbleDivider(startInset = PebbleDim.cardPad)
+                    PebbleNavRow(
+                        title = "Changelog",
+                        subtitle = "Every release the app has had",
+                        icon = PebbleIcons.Article,
+                        chevron = true,
+                        onClick = onOpenChangelog,
                     )
                     PebbleDivider(startInset = PebbleDim.cardPad)
                     PebbleNavRow(

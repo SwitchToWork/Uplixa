@@ -1,0 +1,17 @@
+VERSION: 1.0.2
+DATE: 2026-12-22
+STATUS: released
+
+The panel's hosts
+
+- The chosen host is the one the app will use, not the host of the first job — which is why a finished upload looked stuck on GoFile.
+- Picking a host re-sends a finished upload, because its link belongs to the host that produced it. Queued files are re-targeted; uploading ones are left alone.
+- Long-press a host chip and drag it past its neighbour: the row rearranges, and the order is stored.
+
+Colour
+
+- The toast's success tone was a fixed green in every palette. It is the room's own accent now.
+
+Launcher icon
+
+- The six icons are drawn as they will appear on the home screen, not as colour swatches.

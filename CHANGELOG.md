@@ -1,0 +1,61 @@
+# Uplixa — changelog
+
+Everything that has shipped. The app carries the same notes in `app/src/main/assets/changelog/`,
+one file per release, under **Settings → App → Changelog** (and **About → Changelog**).
+
+## 1.0.4 — 2026-12-23
+
+Setup, finished.
+
+### Setup
+
+- The setup pages clear the status bar: the progress rail and the hero's satellites start below the
+  clock, and the button sits above the navigation bar.
+- A Developer page, as Pebble's setup has: the portrait, the name, the role, the two doors — channel
+  and GitHub — and who owns it.
+- Two large cookies turn slowly behind the setup page, drawn in the palette's soft colour.
+- The hero's cookie fills out as the pages go by: a circle at the first step, the full nine lobes at
+  the last.
+
+## 1.0.3 — 2026-12-22
+
+The bar.
+
+- The navigation bar is a solid slab: card colour, a hairline, a soft shadow. The glass gradient and
+  its translucency are gone.
+- Every component over the tabs registers as an overlay, so the bar steps aside for Settings
+  sections, About, Developer, What's New, Update and Setup.
+
+## 1.0.2 — 2026-12-22
+
+The panel's hosts.
+
+- The chosen host is the one the app will use, not the host of the first job.
+- Picking a host re-sends a finished upload, because its link belongs to the host that produced it.
+- Long-press a host chip and drag it past its neighbour to rearrange the row; the order is stored.
+- The toast's success tone is the room's own accent, not a fixed green.
+- The six launcher icons are drawn as they appear on the home screen.
+
+## 1.0.1 — 2026-12-22
+
+First run, and pictures that stay.
+
+- Setup pages, built like Pebble's: weighted progress, a hero with satellites, the real controls for
+  each step, one large button at the foot.
+- Telegram pictures and Files thumbnails live in an LRU of decoded bitmaps, so a row that scrolls
+  back into view draws on its first frame.
+
+## 1.0.0 — 2026-12-22
+
+Uplixa.
+
+- The app is Uplixa, not Uplixa M3e, everywhere it is named.
+- The design language is credited as Pebble; the Notices still name PebbleTube as its source.
+- The public version restarts at 1.0.0; the internal version code keeps climbing so builds install
+  over each other.
+
+### Before that
+
+A native Kotlin rewrite of Uplixa 3.6.1: twelve upload hosts, segmented downloads with resume and a
+speed cap, Wormhole's RFC 8188 encryption, Drive through Android's picker, the share panel, What's
+New and Update.

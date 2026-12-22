@@ -1,0 +1,12 @@
+VERSION: 1.0.1
+DATE: 2026-12-22
+STATUS: released
+
+First run
+
+- Setup pages: a weighted progress rail, a hero in a cookie shape with satellites popping in, one statement per step, the real controls for that step, and one large button at the foot.
+- The pages show once, and can be reopened from Settings → App.
+
+Pictures
+
+- The Telegram pictures and the Files thumbnails are kept in an LRU of decoded bitmaps, and the channel preview is seeded from its cache. A row that scrolls back into view draws on its first frame instead of flashing a placeholder.

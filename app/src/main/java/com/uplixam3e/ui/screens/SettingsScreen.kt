@@ -137,6 +137,7 @@ fun SettingsScreen(toast: (String, ToastTone) -> Unit) {
                 onBack = { go(Route.Hub, false) },
                 onOpenDeveloper = { go(Route.Developer, true) },
                 onOpenWhatsNew = { go(Route.WhatsNew, true) },
+                onOpenChangelog = { go(Route.Changelog, true) },
                 toast = toast,
             )
             Route.Developer -> DeveloperScreen(
@@ -147,6 +148,10 @@ fun SettingsScreen(toast: (String, ToastTone) -> Unit) {
                 onDone = { go(Route.Hub, false) },
                 onSkip = { go(Route.Hub, false) },
             )
+            Route.Changelog -> ChangelogScreen(
+                onBack = { go(Route.Hub, false) },
+                toast = toast,
+            )
             Route.WhatsNew -> WhatsNewScreen(
                 onDone = { go(Route.Hub, false) },
                 toast = toast,
@@ -154,6 +159,7 @@ fun SettingsScreen(toast: (String, ToastTone) -> Unit) {
             Route.Update -> UpdateScreen(
                 onBack = { go(Route.Hub, false) },
                 onOpenWhatsNew = { go(Route.WhatsNew, true) },
+                onOpenChangelog = { go(Route.Changelog, true) },
                 toast = toast,
             )
         }
@@ -174,6 +180,8 @@ private sealed interface Route {
     data object Developer : Route
 
     data object Setup : Route
+
+    data object Changelog : Route
 
     data object WhatsNew : Route
 
@@ -284,6 +292,14 @@ private fun SettingsHub(
                             icon = PebbleIcons.RefreshClockwise,
                             chevron = true,
                             onClick = { onOpen(Route.WhatsNew) },
+                        )
+                        PebbleDivider(startInset = PebbleDim.cardPad)
+                        PebbleNavRow(
+                            title = "Changelog",
+                            subtitle = "Every release, newest first",
+                            icon = PebbleIcons.Article,
+                            chevron = true,
+                            onClick = { onOpen(Route.Changelog) },
                         )
                         PebbleDivider(startInset = PebbleDim.cardPad)
                         PebbleNavRow(
