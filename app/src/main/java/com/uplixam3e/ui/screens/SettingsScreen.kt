@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uplixam3e.BuildConfig
+import com.uplixam3e.R
 import com.uplixam3e.core.Developer
 import com.uplixam3e.core.LauncherIcon
 import com.uplixam3e.core.Logs
