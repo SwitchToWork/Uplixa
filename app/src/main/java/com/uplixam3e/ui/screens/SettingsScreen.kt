@@ -51,7 +51,9 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.uplixam3e.BuildConfig
 import com.uplixam3e.core.Developer
+import com.uplixam3e.core.LauncherIcon
 import com.uplixam3e.core.Logs
+import com.uplixam3e.core.applyLauncherIcon
 import com.uplixam3e.core.Prefs
 import com.uplixam3e.net.Drive
 import com.uplixam3e.net.DriveAuth
@@ -75,6 +77,7 @@ import com.uplixam3e.ui.pebble.PebbleTopBar
 import com.uplixam3e.ui.pebble.ToastTone
 import com.uplixam3e.ui.theme.Accents
 import com.uplixam3e.ui.theme.PaletteId
+import com.uplixam3e.ui.theme.NavigationMotion
 import com.uplixam3e.ui.theme.PebbleType
 import com.uplixam3e.ui.theme.ThemeMode
 import com.uplixam3e.ui.theme.UplixaPalettes
@@ -114,10 +117,10 @@ fun SettingsScreen(toast: (String, ToastTone) -> Unit) {
         transitionSpec = {
             val direction = if (forward) 1 else -1
             (
-                slideInHorizontally(animationSpec = tween(260)) { width -> direction * width / 3 } +
-                    fadeIn(tween(200))
+                slideInHorizontally(animationSpec = NavigationMotion.PageSlideOffset) { width -> direction * width / 3 } +
+                    fadeIn(tween(180))
                 ) togetherWith (
-                slideOutHorizontally(animationSpec = tween(200)) { width -> -direction * width / 8 } +
+                slideOutHorizontally(animationSpec = NavigationMotion.PageSlideOffset) { width -> -direction * width / 8 } +
                     fadeOut(tween(140))
                 )
         },
@@ -352,7 +355,7 @@ private fun SectionPage(
         item {
             Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
                 when (id) {
-                    SectionId.APPEARANCE -> AppearanceSection()
+                    SectionId.APPEARANCE -> AppearanceSection(toast)
                     SectionId.UPLOADS -> UploadsSection(toast)
                     SectionId.DOWNLOADS -> DownloadsSection()
                     SectionId.DRIVE -> DriveSection(toast)
@@ -368,7 +371,8 @@ private fun SectionPage(
 /* ------------------------------------------------------------------ appearance */
 
 @Composable
-private fun AppearanceSection() {
+private fun AppearanceSection(toast: (String, ToastTone) -> Unit) {
+    val context = LocalContext.current
     val pal = pebble
     val modes = ThemeMode.entries
     Column {
@@ -452,6 +456,43 @@ private fun AppearanceSection() {
                     style = PebbleType.caption,
                     color = pal.muted,
                 )
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+
+        PebbleGroup(
+            header = "Launcher icon",
+            footer = "Six rooms for the same glyph. The launcher may take a moment to show the new one.",
+        ) {
+            Column(Modifier.padding(PebbleDim.cardPad)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    LauncherIcon.entries.forEach { icon ->
+                        val chosen = icon.key == Prefs.iconStyle
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Box(
+                                Modifier
+                                    .size(44.dp)
+                                    .clip(CircleShape)
+                                    .background(Color(android.graphics.Color.parseColor(icon.field)))
+                                    .then(if (chosen) Modifier.border(2.dp, pal.ink, CircleShape) else Modifier)
+                                    .clickable {
+                                        val ok = applyLauncherIcon(context, icon)
+                                        toast(
+                                            if (ok) "Icon set to ${icon.label}" else "Could not change the icon",
+                                            if (ok) ToastTone.Ok else ToastTone.Bad,
+                                        )
+                                    },
+                            )
+                            Spacer(Modifier.height(5.dp))
+                            Text(
+                                icon.label,
+                                style = PebbleType.tab,
+                                color = if (chosen) pal.ink else pal.muted,
+                                maxLines = 1,
+                            )
+                        }
+                    }
+                }
             }
         }
         Spacer(Modifier.height(16.dp))

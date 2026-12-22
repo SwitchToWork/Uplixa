@@ -113,6 +113,14 @@ object Prefs {
             bump()
         }
 
+    /** Which launcher icon room is in force. */
+    var iconStyle: String
+        get() = sp.getString("iconStyle", "light") ?: "light"
+        set(value) {
+            sp.edit().putString("iconStyle", value).apply()
+            bump()
+        }
+
     /** The build whose notes have been read, so a new build can announce itself once. */
     var lastSeenWhatsNew: String
         get() = sp.getString("lastSeenWhatsNew", "") ?: ""

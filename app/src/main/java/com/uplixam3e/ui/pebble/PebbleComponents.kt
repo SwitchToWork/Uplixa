@@ -40,6 +40,7 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -884,9 +885,11 @@ fun PebblePopIn(
     content: @Composable () -> Unit,
 ) {
     val pop = remember { Animatable(0f) }
+    // The scheme's own spatial spring, and PebbleTube's 70 ms between rows.
+    val spec = MaterialTheme.motionScheme.defaultSpatialSpec<Float>()
     LaunchedEffect(Unit) {
         delay(index.coerceAtMost(12) * POP_IN_STAGGER_MS)
-        pop.animateTo(1f, tween(220))
+        pop.animateTo(1f, spec)
     }
     Box(
         modifier

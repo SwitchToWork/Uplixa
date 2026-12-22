@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3ExpressiveApi::class)
+
 package com.uplixam3e.ui.theme
 
 import android.app.Activity
@@ -6,6 +8,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -243,6 +246,14 @@ fun UplixaTheme(
     SystemBars(pal)
 
     CompositionLocalProvider(LocalPebblePal provides pal) {
-        MaterialTheme(colorScheme = scheme, typography = typography, shapes = shapes, content = content)
+        MaterialTheme(
+            colorScheme = scheme,
+            typography = typography,
+            shapes = shapes,
+            // Material 3's expressive motion, the same scheme PebbleTube sets: springs for anything
+            // that moves through space, shorter fades for anything that only changes appearance.
+            motionScheme = MotionScheme.expressive(),
+            content = content,
+        )
     }
 }

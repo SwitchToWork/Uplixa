@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -123,13 +124,13 @@ private fun RowScope.PebbleNavItem(
     val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
     val fill by animateColorAsState(
-        if (selected) pal.soft else Color.Transparent,
-        tween(160),
+        targetValue = if (selected) pal.soft else Color.Transparent,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "navFill",
     )
     val tint by animateColorAsState(
-        if (selected) pal.accentDeep else pal.muted,
-        tween(160),
+        targetValue = if (selected) pal.accentDeep else pal.muted,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "navTint",
     )
     val glyph by animateFloatAsState(

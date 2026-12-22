@@ -50,6 +50,14 @@ object NavigationMotion {
     val TabFadeIn: FiniteAnimationSpec<Float> =
         tween(TAB_FADE_TOTAL_MS - TAB_FADE_OUT_MS, delayMillis = TAB_FADE_OUT_MS, easing = LinearOutSlowInEasing)
 
+    /** A page sliding in from the edge: the same spring as [PageSlide], measured in offsets. */
+    val PageSlideOffset: FiniteAnimationSpec<androidx.compose.ui.unit.IntOffset> =
+        spring(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = PAGE_SLIDE_STIFFNESS,
+            visibilityThreshold = androidx.compose.ui.unit.IntOffset(1, 1),
+        )
+
     /** A control changing state: a switch filling, a chip choosing, a segment moving. */
     val Control: FiniteAnimationSpec<Float> = tween(CONTROL_MS)
 
@@ -59,7 +67,7 @@ object NavigationMotion {
 }
 
 /** How long a list waits before its next item pops in. */
-const val POP_IN_STAGGER_MS = 40L
+const val POP_IN_STAGGER_MS = 70L
 
 private const val PAGE_SLIDE_STIFFNESS = 500f
 private const val TAB_FADE_TOTAL_MS = 300

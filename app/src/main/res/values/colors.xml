@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="page">#FFE9EDE2</color>
-    <color name="icon_background">#FFA8C97D</color>
+    <!-- The launcher's six rooms. The glyph is the same drawing in all of them. -->
+    <color name="icon_light">#FFA8C97D</color>
+    <color name="icon_snow">#FFF2F5EA</color>
+    <color name="icon_vivid">#FF4C6B2F</color>
+    <color name="icon_carbon">#FF272B23</color>
+    <color name="icon_midnight">#FF10131A</color>
+    <color name="icon_black">#FF000000</color>
 </resources>
