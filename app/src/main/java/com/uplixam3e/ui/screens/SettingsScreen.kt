@@ -159,7 +159,6 @@ fun SettingsScreen(toast: (String, ToastTone) -> Unit) {
             Route.Update -> UpdateScreen(
                 onBack = { go(Route.Hub, false) },
                 onOpenWhatsNew = { go(Route.WhatsNew, true) },
-                onOpenChangelog = { go(Route.Changelog, true) },
                 toast = toast,
             )
         }
