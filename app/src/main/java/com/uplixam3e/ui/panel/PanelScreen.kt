@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -88,6 +89,7 @@ fun PanelScreen(
     val tasks by Downloads.tasks.collectAsStateWithLifecycle()
 
     var toast by remember { mutableStateOf<Pair<String, ToastTone>?>(null) }
+    val say: (String, ToastTone) -> Unit = { text, tone -> toast = text to tone }
     LaunchedEffect(toast) {
         if (toast != null) {
             delay(2_200)
@@ -132,7 +134,7 @@ fun PanelScreen(
                 if (!Prefs.panelHostsBottom && uploads.isNotEmpty()) {
                     HostStrip(
                         selected = uploads.first().provider,
-                        onPick = { host -> pickHost(host, toast) },
+                        onPick = { host -> pickHost(host, say) },
                         onFlip = { Prefs.panelHostsBottom = true },
                     )
                     Spacer(Modifier.height(10.dp))
@@ -172,7 +174,7 @@ fun PanelScreen(
                     Spacer(Modifier.height(12.dp))
                     HostStrip(
                         selected = uploads.first().provider,
-                        onPick = { host -> pickHost(host, toast) },
+                        onPick = { host -> pickHost(host, say) },
                         onFlip = { Prefs.panelHostsBottom = false },
                     )
                 }
