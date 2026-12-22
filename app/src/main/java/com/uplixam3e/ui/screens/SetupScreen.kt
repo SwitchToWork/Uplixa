@@ -37,6 +37,24 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.uplixam3e.BuildConfig
+import com.uplixam3e.ui.pebble.Cookies
+import com.uplixam3e.core.Developer
+import com.uplixam3e.R
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.Canvas
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.LinearEasing
 import com.uplixam3e.core.Prefs
 import com.uplixam3e.net.Providers
 import com.uplixam3e.ui.pebble.CookieTile
@@ -71,6 +89,10 @@ private enum class SetupStep(
         title = "How downloads run",
         body = "One connection is the most reliable. Several beat a host that throttles a single stream.",
     ),
+    DEVELOPER(
+        title = "Built by one person",
+        body = "Uplixa is a single developer's app: no company, no analytics, no store listing.",
+    ),
     READY(
         title = "You're set",
         body = "Share a file into Uplixa from any app and it uploads as a sheet over what you were doing.",
@@ -99,7 +121,14 @@ fun SetupScreen(
     val last = index == steps.lastIndex
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize()) {
+        // The cookies behind everything, and the insets the page was missing: the hero used to sit
+        // under the clock.
+        SetupBackdrop(step = index)
+        Column(
+            Modifier
+                .fillMaxSize()
+                .statusBarsPadding(),
+        ) {
             // The progress rail: the current segment is wider than the rest, as Pebble's is.
             Row(
                 Modifier
@@ -185,6 +214,7 @@ fun SetupScreen(
                         SetupStep.WELCOME -> WelcomeFacts()
                         SetupStep.HOST -> HostChoice()
                         SetupStep.DOWNLOADS -> DownloadChoice()
+                        SetupStep.DEVELOPER -> DeveloperStep()
                         SetupStep.READY -> ReadyCard()
                     }
                     Spacer(Modifier.height(20.dp))
@@ -195,6 +225,7 @@ fun SetupScreen(
             Column(
                 Modifier
                     .fillMaxWidth()
+                    .navigationBarsPadding()
                     .padding(horizontal = PebbleDim.gutter)
                     .padding(bottom = 20.dp, top = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -224,6 +255,102 @@ fun SetupScreen(
     }
 }
 
+/**
+ * Two large cookies behind the page, turning slowly.
+ *
+ * Without it the setup reads as a settings list on a flat field; with it the page has a room. They
+ * are drawn, not drawn over: the content sits on top and nothing is dimmed.
+ */
+@Composable
+private fun SetupBackdrop(step: Int) {
+    val pal = pebble
+    val spin = rememberInfiniteTransition(label = "setupBackdrop")
+    val turn by spin.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(tween(90_000, easing = LinearEasing)),
+        label = "setupTurn",
+    )
+    val shapeProgress = 0.5f + 0.5f * (step.toFloat() / (SetupStep.entries.size - 1).toFloat())
+    Canvas(Modifier.fillMaxSize()) {
+        val path = Path()
+        Cookies.morph.toPath(shapeProgress, path)
+        val big = size.minDimension * 0.95f
+        withTransform({
+            translate(size.width - big * 0.45f, -big * 0.30f)
+            rotate(turn, pivot = Offset(big / 2f, big / 2f))
+            scale(big, big, pivot = Offset.Zero)
+        }) {
+            drawPath(path, pal.soft.copy(alpha = 0.55f))
+        }
+        val small = size.minDimension * 0.7f
+        withTransform({
+            translate(-small * 0.30f, size.height * 0.58f)
+            rotate(-turn * 0.6f, pivot = Offset(small / 2f, small / 2f))
+            scale(small, small, pivot = Offset.Zero)
+        }) {
+            drawPath(path, pal.soft.copy(alpha = 0.40f))
+        }
+    }
+}
+
+/** The person who wrote it, with the two doors into their world. */
+@Composable
+private fun DeveloperStep() {
+    val pal = pebble
+    val uri = LocalUriHandler.current
+    PebbleCard {
+        Column(Modifier.padding(PebbleDim.cardPad)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Image(
+                    painter = painterResource(R.drawable.dev_avatar),
+                    contentDescription = Developer.NAME,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(54.dp).clip(CircleShape),
+                )
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(Developer.NAME, style = PebbleType.row, color = pal.ink, maxLines = 1)
+                    Text(
+                        Developer.ROLE,
+                        style = PebbleType.caption,
+                        color = pal.muted,
+                        maxLines = 2,
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Text(
+                "Uplixa is published on GitHub, announced on Telegram, and updated the same way. " +
+                    "No account is needed for any of it.",
+                style = PebbleType.body,
+                color = pal.muted,
+            )
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PebblePrimaryButton(
+                    text = "Channel",
+                    icon = PebbleIcons.ChatBubble,
+                    onClick = { runCatching { uri.openUri(Developer.CHANNEL_URL) } },
+                    modifier = Modifier.weight(1f),
+                )
+                PebbleSecondaryButton(
+                    text = "GitHub",
+                    icon = PebbleIcons.Code,
+                    onClick = { runCatching { uri.openUri(Developer.GITHUB) } },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                "Owned by ${Developer.OWNER} · ${Developer.LICENSE}",
+                style = PebbleType.caption,
+                color = pal.muted,
+            )
+        }
+    }
+}
+
 /** The hero: the mark in its cookie, with three satellites popping in around it. */
 @Composable
 private fun Stage(step: SetupStep) {
@@ -239,14 +366,21 @@ private fun Stage(step: SetupStep) {
                 SetupStep.WELCOME -> PebbleIcons.CloudUpload
                 SetupStep.HOST -> PebbleIcons.CloudDone
                 SetupStep.DOWNLOADS -> PebbleIcons.Download
+                SetupStep.DEVELOPER -> PebbleIcons.Person
                 SetupStep.READY -> PebbleIcons.Check
             }
+        // The cookie fills out as the pages go by: a circle at the start, the full nine lobes by the
+        // end. It is the same shape, arriving.
+        val shape =
+            0.55f +
+                0.45f * (SetupStep.entries.indexOf(step).toFloat() / (SetupStep.entries.size - 1).toFloat())
         CookieTile(
             icon = heroIcon,
             size = 96.dp,
             color = pal.accent,
             tint = pal.onAccent,
             iconSize = 44.dp,
+            shapeProgress = shape,
         )
         PebblePopIn(index = 1, modifier = Modifier.offset(x = (-104).dp, y = (-54).dp)) {
             CookieTile(

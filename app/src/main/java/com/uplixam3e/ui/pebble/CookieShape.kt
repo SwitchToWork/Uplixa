@@ -89,6 +89,8 @@ fun CookieTile(
     modifier: Modifier = Modifier,
     iconSize: Dp = 24.dp,
     delayMs: Long = 0L,
+    /** How far into the cookie the tile sits: 0 is a circle, 1 the full nine-lobed shape. */
+    shapeProgress: Float = 1f,
 ) {
     val pop = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
@@ -102,6 +104,17 @@ fun CookieTile(
                 ),
         )
     }
+    // The shape itself can move between compositions — a setup page whose tile grows rounder as the
+    // steps go by — and it does it on the same spring as everything else.
+    val shape by androidx.compose.animation.core.animateFloatAsState(
+        targetValue = shapeProgress.coerceIn(0f, 1f),
+        animationSpec =
+            spring(
+                dampingRatio = Spring.DampingRatioNoBouncy,
+                stiffness = Spring.StiffnessLow,
+            ),
+        label = "cookieShape",
+    )
     Box(
         modifier =
             modifier
@@ -111,7 +124,7 @@ fun CookieTile(
                     scaleX = scale
                     scaleY = scale
                 }
-                .cookieClip(pop.value)
+                .cookieClip(pop.value * shape)
                 .background(color),
         contentAlignment = Alignment.Center,
     ) {
