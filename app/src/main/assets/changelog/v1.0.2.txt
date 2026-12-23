@@ -1,7 +1,0 @@
-VERSION: 1.0.2
-DATE: 2026-12-23
-STATUS: released
-
-The highlight stays inside the bar
-
-- The travelling highlight was drawn at the row's full height, so it filled the bar edge to edge and read as bigger than the navigation. It is inset by 6dp now and rounds to its own height, which is the size it was always meant to be.

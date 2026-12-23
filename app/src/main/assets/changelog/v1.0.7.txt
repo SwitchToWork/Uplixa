@@ -1,8 +1,0 @@
-VERSION: 1.0.7
-DATE: 2026-12-23
-STATUS: released
-
-Only an address and a password
-
-- The user name is gone from the Build server page. A server hands over an address and a password, and the app works out the login itself — whatever account the pasted line named, then root, ubuntu, user, admin and debian — keeping the one that answers.
-- The page is now: paste the line (or type the address), the port, the password, and Connect.

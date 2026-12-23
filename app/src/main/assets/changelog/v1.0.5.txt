@@ -1,8 +1,0 @@
-VERSION: 1.0.5
-DATE: 2026-12-23
-STATUS: released
-
-Paste the server line
-
-- The Build server page takes the line a host hands out — ssh user@host -p5156 — and fills the address, port and user from it. An ssh:// URL, a bare host:port, or the three-line block with Username and Password all work.
-- The password is never sent anywhere but the server typed on the page, and the app does not keep a copy of what you pasted.

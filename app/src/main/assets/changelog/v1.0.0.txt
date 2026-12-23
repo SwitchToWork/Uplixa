@@ -14,8 +14,15 @@ Uploading
 Downloading
 
 - Segmented downloads with per-part resume, a shared speed cap, Wi-Fi only and SHA-256.
+- GoFile links resolve again: the website token is generated the way the browser generates it, so the app is not answered with a rate limit for guessing.
 - GoFile, Pixeldrain and tmpfiles links are resolved to the file itself; anything else is fetched directly.
 - A queue that keeps going when the app is closed, with pause and cancel from the notification.
+
+Build servers, over SSH
+
+- A Build server page: paste the line a host hands out — ssh user@host -p5156 — and connect. The user name is not asked for; the app works out the login itself and keeps the account that answers.
+- It lists the zips under out/target/product, pulls one, and sends it to the host chosen in Upload, so a finished ROM build reaches a link without a terminal.
+- Send every finished build: while the page is open it looks again every twenty seconds, and a zip whose size has stopped changing is pulled and uploaded on its own.
 
 Encryption and Drive
 
@@ -25,14 +32,13 @@ Encryption and Drive
 Look
 
 - Light, dark and a black room for OLED screens, eighteen palettes, and a Dynamic palette that wears the colour Android derives from your wallpaper.
+- A navigation bar with one highlight that travels between tabs, stretching on the way.
 - Six launcher icons, and every surface fading from one room to the next.
 
 The app
 
 - One-handed pages: Upload, Download and Files keep their one action above the bar, and the navigation steps aside for any panel or page opened over it.
 - Setup pages on first run, with a Developer page that reads the real Telegram channel and the real repository.
-- Changelog in the app, one file per release, and What's New reading the file that shipped with the build.
-- What's New clears the status bar, and its Got it button sits on a solid footer instead of over the notes.
-- A host's failure is one sentence now — "GoFile is limiting this network (429). Wait a minute, or send it to another host." — instead of the JSON it replied with.
-- The Download header counts what was saved: a failed transfer is listed as failed, not as finished.
+- Changelog in the app, one file per release, and this page reading the file that shipped with the build.
+- A host's failure is one sentence, not the JSON it replied with.
 - Signed with one key, so a new build installs over the installed app.
