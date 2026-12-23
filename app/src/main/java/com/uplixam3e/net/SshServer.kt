@@ -128,11 +128,23 @@ class SshServer(
         val sftp = channel ?: return "Not connected."
         return try {
             local.parentFile?.mkdirs()
-            // JSch's progress callback is (bytesSoFar, ...) through an SftpProgressMonitor; the
-            // simplest honest count is the file's own length as it lands.
+            // Streamed here rather than through sftp.get: the monitor callback JSch offers is a
+            // Java interface, and counting the bytes as they land is both simpler and cancellable.
             val total = if (remote.size > 0) remote.size else 1L
-            sftp.get(remote.path, local.absolutePath, ChannelSftp.OVERWRITE)
-            onProgress(total, total)
+            var done = 0L
+            sftp.get(remote.path).use { input ->
+                local.outputStream().use { output ->
+                    val buffer = ByteArray(256 * 1024)
+                    while (true) {
+                        if (cancelled()) throw InterruptedException("cancelled")
+                        val read = input.read(buffer)
+                        if (read < 0) break
+                        output.write(buffer, 0, read)
+                        done += read
+                        onProgress(done, total)
+                    }
+                }
+            }
             null
         } catch (t: Throwable) {
             runCatching { local.delete() }
