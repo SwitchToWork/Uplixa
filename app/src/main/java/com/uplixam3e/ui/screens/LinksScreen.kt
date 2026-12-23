@@ -88,7 +88,7 @@ fun LinksScreen(toast: (String, ToastTone) -> Unit) {
                             icon = PebbleIcons.Trash,
                             description = "Clear the history",
                             onClick = { confirmClear = true },
-                            iconSize = 18.dp,
+                            iconSize = 20.dp,
                         )
                     }
                 },
@@ -210,11 +210,19 @@ private fun LinkCard(
                 overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(12.dp))
+            // Four actions on one line, each given a share of the width. Before this they were
+            // content-sized, so the fourth ran out of room and its label collapsed to a bare glyph.
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PebblePill("Copy", onClick = onCopy, selected = true, icon = PebbleIcons.ContentCopy)
-                PebblePill("Share", onClick = onShare, icon = PebbleIcons.Share)
-                PebblePill("Open", onClick = onOpen, icon = PebbleIcons.ArrowForward)
-                PebblePill("Forget", onClick = onDelete, icon = PebbleIcons.Trash)
+                PebblePill(
+                    text = "Copy",
+                    onClick = onCopy,
+                    selected = true,
+                    icon = PebbleIcons.ContentCopy,
+                    modifier = Modifier.weight(1.15f),
+                )
+                PebblePill("Share", onClick = onShare, modifier = Modifier.weight(1f))
+                PebblePill("Open", onClick = onOpen, modifier = Modifier.weight(0.95f))
+                PebblePill("Forget", onClick = onDelete, modifier = Modifier.weight(1.1f))
             }
         }
     }

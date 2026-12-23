@@ -505,13 +505,26 @@ private fun JobCard(
                         PebblePill("Cancel", onClick = onCancel, icon = PebbleIcons.Close)
                     }
                     UploadStatus.DONE -> {
-                        PebblePill("Copy link", onClick = onCopy, selected = true, icon = PebbleIcons.ContentCopy)
-                        PebblePill("Share", onClick = onShare, icon = PebbleIcons.Share)
-                        PebblePill("Clear", onClick = onRemove, icon = PebbleIcons.Trash)
+                        // Weighted, so three actions always fit: content-sized pills left the last
+                        // one with no room and its label collapsed to a bare glyph.
+                        PebblePill(
+                            text = "Copy link",
+                            onClick = onCopy,
+                            selected = true,
+                            icon = PebbleIcons.ContentCopy,
+                            modifier = Modifier.weight(1.2f),
+                        )
+                        PebblePill("Share", onClick = onShare, modifier = Modifier.weight(1f))
+                        PebblePill("Clear", onClick = onRemove, modifier = Modifier.weight(1f))
                     }
                     UploadStatus.ERROR, UploadStatus.CANCELLED -> {
-                        PebblePill("Retry", onClick = onRetry, icon = PebbleIcons.Refresh)
-                        PebblePill("Clear", onClick = onRemove, icon = PebbleIcons.Trash)
+                        PebblePill(
+                            text = "Retry",
+                            onClick = onRetry,
+                            icon = PebbleIcons.Refresh,
+                            modifier = Modifier.weight(1f),
+                        )
+                        PebblePill("Clear", onClick = onRemove, modifier = Modifier.weight(1f))
                     }
                 }
             }

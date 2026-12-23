@@ -1,0 +1,9 @@
+VERSION: 1.0.9
+DATE: 2026-12-23
+STATUS: released
+
+Labels that fit
+
+- The Links card's four actions share the width now, so Forget is a word again instead of a bare 16dp glyph squeezed at the end of the row.
+- The same for an upload's finished row: Copy link, Share and Clear always fit.
+- A pill centres its label when it is given a width, and its icon is 18dp rather than 16dp.
