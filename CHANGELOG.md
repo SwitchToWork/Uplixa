@@ -3,14 +3,6 @@
 Everything that has shipped. The app carries the same notes in `app/src/main/assets/changelog/`,
 one file per release, under **Settings → App → Changelog** (and **About → Changelog**).
 
-## 1.0.9 — 2026-12-23
-
-Labels that fit.
-
-- The Links card's four actions share the width, so Forget reads as a word instead of a squeezed glyph.
-- An upload's finished row gets the same treatment.
-- Pills centre their label when given a width, and their icons are 18dp.
-
 ## 1.0.8 — 2026-12-23
 
 Two buttons, one line.

@@ -389,11 +389,9 @@ fun PebblePill(
                 .clickable(interactionSource = interaction, indication = null, onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
-        // Centred, not start-aligned: a pill that is given a width (a row of four actions) should
-        // look deliberate rather than like a label with a gap after it.
-        horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(7.dp),
     ) {
-        if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(18.dp))
+        if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(16.dp))
         Text(text, style = PebbleType.pill, color = fg, maxLines = 1)
     }
 }
