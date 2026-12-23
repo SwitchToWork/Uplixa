@@ -345,7 +345,19 @@ private fun DeveloperStep() {
                 color = pal.muted,
             )
             Spacer(Modifier.height(16.dp))
-            ChannelRow(onOpen = { runCatching { uri.openUri(Developer.CHANNEL_URL) } })
+            // Both of the developer's Telegram rooms: the channel the app is announced on, and the
+            // group that was here first and still answers questions.
+            ChannelRow(
+                handle = Developer.CHANNEL,
+                fallback = "@${Developer.CHANNEL}",
+                onOpen = { runCatching { uri.openUri(Developer.CHANNEL_URL) } },
+            )
+            Spacer(Modifier.height(10.dp))
+            ChannelRow(
+                handle = Developer.GROUP,
+                fallback = "@${Developer.GROUP}",
+                onOpen = { runCatching { uri.openUri(Developer.GROUP_URL) } },
+            )
             Spacer(Modifier.height(10.dp))
             RepoRow(onOpen = { runCatching { uri.openUri(Developer.GITHUB) } })
             Spacer(Modifier.height(12.dp))
@@ -364,10 +376,14 @@ private fun DeveloperStep() {
  * Falls back to the handle while the page is on its way — the handle never needs the network.
  */
 @Composable
-private fun ChannelRow(onOpen: () -> Unit) {
+private fun ChannelRow(
+    handle: String,
+    fallback: String,
+    onOpen: () -> Unit,
+) {
     val pal = pebble
-    var info by remember { mutableStateOf(TelegramDirectory.cached(Developer.CHANNEL)) }
-    LaunchedEffect(Developer.CHANNEL) { info = TelegramDirectory.fetch(Developer.CHANNEL) }
+    var info by remember(handle) { mutableStateOf(TelegramDirectory.cached(handle)) }
+    LaunchedEffect(handle) { info = TelegramDirectory.fetch(handle) }
 
     Row(
         Modifier
@@ -382,14 +398,14 @@ private fun ChannelRow(onOpen: () -> Unit) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                info?.title ?: "@${Developer.CHANNEL}",
+                info?.title ?: fallback,
                 style = PebbleType.row,
                 color = pal.ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                info?.members ?: "The channel, on Telegram",
+                info?.members ?: "@$handle on Telegram",
                 style = PebbleType.caption,
                 color = pal.muted,
                 maxLines = 1,

@@ -54,8 +54,8 @@ The first release.
 
 - One-handed pages: Upload, Download and Files keep their one action above the bar, and the
   navigation steps aside for any panel or page opened over it.
-- Setup pages on first run, with a Developer page that reads the real Telegram channel and the real
-  repository.
+- Setup pages on first run, with a Developer page that reads the developer's two Telegram rooms — the
+  channel and the support group — and the real repository, star count included.
 - Changelog in the app, one file per release, and What's New reading the file that shipped with the
   build.
 - A host's failure is one sentence, not the JSON it replied with.
