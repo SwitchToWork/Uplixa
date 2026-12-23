@@ -1,0 +1,60 @@
+name: Desktop packages
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            task: packageDeb
+            artifact: uplixa-linux
+            path: desktop/build/compose/binaries/main/deb/*.deb
+          - os: windows-latest
+            task: packageMsi
+            artifact: uplixa-windows
+            path: desktop/build/compose/binaries/main/msi/*.msi
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Package
+        run: ./gradlew --no-daemon --stacktrace :desktop:${{ matrix.task }}
+
+      - name: Upload the installer
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: ${{ matrix.path }}
+          if-no-files-found: error
+
+      - name: Upload the reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}-reports
+          path: desktop/build/reports/**
+          if-no-files-found: ignore

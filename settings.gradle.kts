@@ -26,3 +26,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "Uplixa"
 include(":app")
+include(":desktop")
