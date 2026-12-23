@@ -1,0 +1,9 @@
+VERSION: 1.0.7
+DATE: 2026-12-23
+STATUS: released
+
+The bar stays, and setup tells the truth
+
+- The navigation bar no longer hides while you scroll. It is always there, and only a panel or a page opened over it takes it away.
+- The setup page's Developer step reads the real Telegram channel and the real repository: the channel's own picture, name and member count, and the owner's picture with the star and fork counts.
+- The centre of the stage on that step is the developer's portrait, not a glyph standing in for one.

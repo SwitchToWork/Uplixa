@@ -3,6 +3,16 @@
 Everything that has shipped. The app carries the same notes in `app/src/main/assets/changelog/`,
 one file per release, under **Settings → App → Changelog** (and **About → Changelog**).
 
+## 1.0.7 — 2026-12-23
+
+The bar stays, and setup tells the truth.
+
+- The navigation bar no longer hides while you scroll; it is always there, and only a panel or a page
+  over it takes it away.
+- Setup's Developer step reads the real Telegram channel and the real repository — picture, name,
+  member count, stars and forks.
+- The centre of the stage on that step is the developer's portrait.
+
 ## 1.0.6 — 2026-12-23
 
 The panel's window.

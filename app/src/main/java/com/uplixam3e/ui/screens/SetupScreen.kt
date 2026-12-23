@@ -40,6 +40,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.uplixam3e.BuildConfig
+import java.net.URL
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.Dispatchers
+import com.uplixam3e.core.TelegramDirectory
+import com.uplixam3e.core.RepoInfo
+import com.uplixam3e.core.GitHubRepo
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.runtime.produceState
+import androidx.compose.material3.Icon
+import android.graphics.BitmapFactory
 import com.uplixam3e.ui.pebble.Cookies
 import com.uplixam3e.core.Developer
 import com.uplixam3e.R
@@ -329,27 +340,144 @@ private fun DeveloperStep() {
                 style = PebbleType.body,
                 color = pal.muted,
             )
-            Spacer(Modifier.height(14.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                PebblePrimaryButton(
-                    text = "Channel",
-                    icon = PebbleIcons.ChatBubble,
-                    onClick = { runCatching { uri.openUri(Developer.CHANNEL_URL) } },
-                    modifier = Modifier.weight(1f),
-                )
-                PebbleSecondaryButton(
-                    text = "GitHub",
-                    icon = PebbleIcons.Code,
-                    onClick = { runCatching { uri.openUri(Developer.GITHUB) } },
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            Spacer(Modifier.height(16.dp))
+            ChannelRow(onOpen = { runCatching { uri.openUri(Developer.CHANNEL_URL) } })
             Spacer(Modifier.height(10.dp))
+            RepoRow(onOpen = { runCatching { uri.openUri(Developer.GITHUB) } })
+            Spacer(Modifier.height(12.dp))
             Text(
                 "Owned by ${Developer.OWNER} · ${Developer.LICENSE}",
                 style = PebbleType.caption,
                 color = pal.muted,
             )
+        }
+    }
+}
+
+/**
+ * The Telegram channel, read from Telegram: its own picture, its own name, its member count.
+ *
+ * Falls back to the handle while the page is on its way — the handle never needs the network.
+ */
+@Composable
+private fun ChannelRow(onOpen: () -> Unit) {
+    val pal = pebble
+    var info by remember { mutableStateOf(TelegramDirectory.cached(Developer.CHANNEL)) }
+    LaunchedEffect(Developer.CHANNEL) { info = TelegramDirectory.fetch(Developer.CHANNEL) }
+
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(PebbleDim.panel))
+            .background(pal.chip)
+            .clickable(onClick = onOpen)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RemoteAvatar(url = info?.photoUrl, size = 38.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                info?.title ?: "@${Developer.CHANNEL}",
+                style = PebbleType.row,
+                color = pal.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                info?.members ?: "The channel, on Telegram",
+                style = PebbleType.caption,
+                color = pal.muted,
+                maxLines = 1,
+            )
+        }
+        Icon(PebbleIcons.ArrowForward, null, tint = pal.muted, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** The repository, read from GitHub: the owner's picture and the star count. */
+@Composable
+private fun RepoRow(onOpen: () -> Unit) {
+    val pal = pebble
+    var repo by remember { mutableStateOf<RepoInfo?>(null) }
+    LaunchedEffect(Unit) { repo = GitHubRepo.fetch() }
+
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(PebbleDim.panel))
+            .background(pal.chip)
+            .clickable(onClick = onOpen)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RemoteAvatar(url = repo?.avatarUrl, size = 38.dp)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text(
+                "github.com/${repo?.owner ?: "SwitchToWork"}/Uplixa",
+                style = PebbleType.caption,
+                color = pal.ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                if (repo == null) "Reading the repository…" else "${repo!!.stars} star(s) · ${repo!!.forks} fork(s)",
+                style = PebbleType.caption,
+                color = pal.muted,
+                maxLines = 1,
+            )
+        }
+        if (repo != null) {
+            PebbleBadge("★ ${repo!!.stars}")
+        } else {
+            Icon(PebbleIcons.ArrowForward, null, tint = pal.muted, modifier = Modifier.size(18.dp))
+        }
+    }
+}
+
+/** A picture from the network, kept in the same memory as the About page's. */
+@Composable
+private fun RemoteAvatar(
+    url: String?,
+    size: androidx.compose.ui.unit.Dp,
+) {
+    val pal = pebble
+    val bitmap by produceState<ImageBitmap?>(
+        initialValue = url?.let { ImageMemory.get(it) },
+        url,
+    ) {
+        if (value != null) return@produceState
+        val loaded =
+            withContext(Dispatchers.IO) {
+                url?.let { link ->
+                    runCatching {
+                        URL(link).openStream().use { stream ->
+                            BitmapFactory.decodeStream(stream)?.asImageBitmap()
+                        }
+                    }.getOrNull()
+                }
+            }
+        if (loaded != null && url != null) ImageMemory.put(url, loaded)
+        value = loaded
+    }
+    Box(
+        Modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(pal.seg),
+        contentAlignment = Alignment.Center,
+    ) {
+        val image = bitmap
+        if (image != null) {
+            Image(
+                bitmap = image,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
+            )
+        } else {
+            Icon(PebbleIcons.ChatBubble, null, tint = pal.accentDeep, modifier = Modifier.size(size * 0.45f))
         }
     }
 }
@@ -377,14 +505,31 @@ private fun Stage(step: SetupStep) {
         val shape =
             0.55f +
                 0.45f * (SetupStep.entries.indexOf(step).toFloat() / (SetupStep.entries.size - 1).toFloat())
-        CookieTile(
-            icon = heroIcon,
-            size = 96.dp,
-            color = pal.accent,
-            tint = pal.onAccent,
-            iconSize = 44.dp,
-            shapeProgress = shape,
-        )
+        if (step == SetupStep.DEVELOPER) {
+            // The centre of the stage is the person the page is about, not a glyph standing in.
+            CookieTile(
+                size = 96.dp,
+                color = pal.accent,
+                tint = pal.onAccent,
+                shapeProgress = shape,
+            ) {
+                Image(
+                    painter = painterResource(R.drawable.dev_avatar),
+                    contentDescription = Developer.NAME,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        } else {
+            CookieTile(
+                icon = heroIcon,
+                size = 96.dp,
+                color = pal.accent,
+                tint = pal.onAccent,
+                iconSize = 44.dp,
+                shapeProgress = shape,
+            )
+        }
         PebblePopIn(index = 1, modifier = Modifier.offset(x = (-104).dp, y = (-54).dp)) {
             CookieTile(
                 icon = PebbleIcons.Link,

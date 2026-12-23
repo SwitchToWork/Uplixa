@@ -7,6 +7,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -92,6 +93,8 @@ fun CookieTile(
     delayMs: Long = 0L,
     /** How far into the cookie the tile sits: 0 is a circle, 1 the full nine-lobed shape. */
     shapeProgress: Float = 1f,
+    /** Drawn instead of the icon: a portrait, say. The content is clipped to the cookie. */
+    content: (@Composable BoxScope.() -> Unit)? = null,
 ) {
     val pop = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
@@ -129,10 +132,10 @@ fun CookieTile(
                 .background(color),
         contentAlignment = Alignment.Center,
     ) {
-        if (icon != null) {
-            Icon(icon, null, tint = tint, modifier = Modifier.size(iconSize))
-        } else if (text != null) {
-            Text(text, style = PebbleType.pill, color = tint)
+        when {
+            content != null -> content()
+            icon != null -> Icon(icon, null, tint = tint, modifier = Modifier.size(iconSize))
+            text != null -> Text(text, style = PebbleType.pill, color = tint)
         }
     }
 }
