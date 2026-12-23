@@ -3,6 +3,17 @@
 Everything that has shipped in Uplixa. The app reads the same notes from
 `app/src/main/assets/changelog/`, under Settings → App → Changelog and About → Changelog.
 
+## 1.0.3 — 2026-12-23
+
+GoFile downloads work again.
+
+- The website token is generated the way the browser generates it — `sha256(userAgent::language::
+  accountToken::window::salt)` over a four-hour bucket — instead of the static value in `config.js`,
+  which GoFile now treats as a decoy.
+- One account, one token, one request, with a back-off on 429 and a retry one bucket back for clock
+  skew. Guessing tokens in a row was what earned the rate limit in the first place.
+- A failure reads as a sentence, and Retry really retries.
+
 ## 1.0.2 — 2026-12-23
 
 The highlight stays inside the bar.

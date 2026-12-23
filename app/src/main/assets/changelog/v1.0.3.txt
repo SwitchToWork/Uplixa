@@ -1,0 +1,10 @@
+VERSION: 1.0.3
+DATE: 2026-12-23
+STATUS: released
+
+GoFile downloads work again
+
+- GoFile stopped accepting the static website token that used to be published in its config.js: that value is a decoy now, and the real token is computed in the browser as sha256(userAgent::language::accountToken::window::salt) over a four-hour bucket. The app computes it the same way and sends the User-Agent and language it hashed.
+- The listing call now sends the query parameters GoFile's own web client sends, and asks for one page of a thousand.
+- One account, one token, one request — with a back-off on 429 and a retry one bucket back if the server's clock has already rolled over. Guessing a handful of tokens in a row was itself what earned the rate limit.
+- A failure reads as a sentence now, and pressing Retry actually retries.

@@ -106,126 +106,86 @@ object Downloader {
         userToken: String,
     ): Resolved {
         val code = if (path.startsWith("/d/")) path.substring(3).replace("/", "") else ""
-        if (code.isEmpty()) return Resolved(error = "GoFile: unrecognised link (expected gofile.io/d/…)")
+        if (code.isEmpty()) return Resolved(error = "That is not a GoFile link — expected gofile.io/d/…")
 
-        val configToken = configWebsiteToken()
-        val accounts = if (userToken.isNotBlank()) listOf(userToken.trim(), "") else listOf("")
-        var data: JSONObject? = null
-        var lastError: String? = null
-        var usedToken = ""
+        // One account, reused; one token per attempt; at most four requests. GoFile limits per IP
+        // and per account, and a burst of guesses is exactly what earns a 429.
+        val account = userToken.trim().ifEmpty { GoFile.token() }
+        if (account.isEmpty()) {
+            return Resolved(error = "GoFile did not hand out a guest session. Try again in a minute.")
+        }
 
-        for (account in accounts) {
-            if (data != null) break
-            val accountToken = if (account.isNotEmpty()) account else guestToken()
-            if (accountToken.isEmpty()) {
-                lastError = "no account token"
-                continue
+        var code429 = 0
+        var body = ""
+        var status = ""
+        for (attempt in 0..3) {
+            // The last two attempts step back one four-hour bucket, in case the server's clock has
+            // already rolled over and ours has not.
+            val offset = if (attempt >= 2) -1 else 0
+            val reply = http(GoFile.contentsUrl(code), headers = GoFile.headers(account, offset))
+            code429 = reply.code
+            body = reply.body
+            val json = Http.jsonOrNull(body)
+            status = json?.optString("status").orEmpty()
+            Logs.add("gofile", "contents $code -> ${reply.code} ${Logs.snippet(body)}")
+
+            if (reply.ok && status == "ok") {
+                val data = json?.optJSONObject("data") ?: continue
+                val items = collect(data, "accountToken=$account")
+                if (items.isNotEmpty()) return Resolved(items)
+                return Resolved(error = "That GoFile link has no downloadable file in it.")
             }
-            for (wt in websiteTokenCandidates(configToken, accountToken)) {
-                if (data != null) break
-                val endpoint =
-                    "https://api.gofile.io/contents/" + Http.encodePath(code) +
-                        "?wt=" + Http.encodePath(wt) + "&cache=true"
-                val reply =
-                    http(
-                        endpoint,
-                        headers =
-                            mapOf(
-                                "Authorization" to "Bearer $accountToken",
-                                "X-Website-Token" to wt,
-                            ),
-                    )
-                Logs.add("gofile", "contents -> ${reply.code} ${Logs.snippet(reply.body)}")
-                if (reply.ok) {
-                    val json = Http.jsonOrNull(reply.body)
-                    if (json != null && json.optString("status") == "ok") {
-                        data = json.optJSONObject("data")
-                        usedToken = accountToken
-                    } else {
-                        lastError = Errors.plainMessage(reply.body).ifEmpty { "that link did not resolve" }
-                    }
-                } else {
-                    lastError = Errors.http("GoFile", reply.code, reply.body)
+            when {
+                reply.code == 429 || status == "error-rateLimit" -> {
+                    // Back off the way GoFile asks: a few seconds, then longer.
+                    runCatching { Thread.sleep(3_000L * (attempt + 1)) }
                 }
-            }
-            if (data == null) {
-                val legacy =
-                    "https://api.gofile.io/getContent?contentId=" + Http.encodePath(code) +
-                        "&token=" + Http.encodePath(accountToken) +
-                        "&wt=" + Http.encodePath(configToken) + "&cache=true"
-                val reply = http(legacy)
-                Logs.add("gofile", "legacy -> ${reply.code} ${Logs.snippet(reply.body)}")
-                if (reply.ok) {
-                    val json = Http.jsonOrNull(reply.body)
-                    if (json != null && json.optString("status") == "ok") {
-                        data = json.optJSONObject("data")
-                        usedToken = accountToken
-                    }
-                }
+                status == "error-notPremium" -> Unit // next pass uses the previous bucket
+                else -> break
             }
         }
 
+        val why =
+            when {
+                code429 == 429 || status == "error-rateLimit" ->
+                    "GoFile is limiting this network. Wait a minute and press Retry, or open the " +
+                        "same file on another host."
+                status == "error-notPremium" ->
+                    "GoFile refused the listing. Try again in a few minutes — if it keeps happening, " +
+                        "the app needs a newer token."
+                code429 == 404 -> "GoFile has no such file. The link may have expired."
+                else -> Errors.http("GoFile", code429, body)
+            }
+        return Resolved(error = why)
+    }
+
+    /** A listing's files, whichever shape the reply arrived in. */
+    private fun collect(
+        data: JSONObject,
+        cookie: String,
+    ): List<ResolvedItem> {
         val items = mutableListOf<ResolvedItem>()
-        if (data != null) {
-            val cookie = if (usedToken.isNotEmpty()) "accountToken=$usedToken" else ""
-            val children = data.optJSONObject("children") ?: data.optJSONObject("contents")
-            if (children != null) {
-                val names = children.names()
-                for (i in 0 until (names?.length() ?: 0)) {
-                    val key = names?.optString(i) ?: continue
-                    val child = children.optJSONObject(key) ?: continue
-                    val direct = child.optString("link", "").ifEmpty { child.optString("directLink", "") }
-                    if (direct.isEmpty()) continue
-                    items += ResolvedItem(direct, Fmt.safeName(child.optString("name", "file")), cookie)
-                }
-            } else {
-                val direct = data.optString("link", "").ifEmpty { data.optString("directLink", "") }
-                if (direct.isNotEmpty()) {
-                    items += ResolvedItem(direct, Fmt.safeName(data.optString("name", "file")), cookie)
-                }
+        val children = data.optJSONObject("children") ?: data.optJSONObject("contents")
+        if (children != null) {
+            val names = children.names()
+            for (i in 0 until (names?.length() ?: 0)) {
+                val child = children.optJSONObject(names?.optString(i) ?: continue) ?: continue
+                val direct = child.optString("link", "").ifEmpty { child.optString("directLink", "") }
+                if (direct.isEmpty()) continue
+                items += ResolvedItem(direct, Fmt.safeName(child.optString("name", "file")), cookie)
+            }
+        } else {
+            val direct = data.optString("link", "").ifEmpty { data.optString("directLink", "") }
+            if (direct.isNotEmpty()) {
+                items += ResolvedItem(direct, Fmt.safeName(data.optString("name", "file")), cookie)
             }
         }
-        if (items.isNotEmpty()) return Resolved(items)
-
-        val why = lastError ?: "no downloadable file in that link"
-        val hint =
-            if (lastError != null && (lastError.contains("401") || lastError.contains("403") || lastError.contains("Premium"))) {
-                " — GoFile now restricts resolving other people's links (its listing API is Premium-only). Try another host."
-            } else {
-                ""
-            }
-        return Resolved(error = "GoFile: $why$hint")
+        return items
     }
 
     /** A guest account token, so public links resolve without a login. */
-    private fun guestToken(): String {
-        runCatching {
-            val reply = http("https://api.gofile.io/accounts", method = "POST")
-            val token = Http.jsonOrNull(reply.body)?.optJSONObject("data")?.optString("token", "") ?: ""
-            if (token.isNotEmpty()) return token
-        }
-        runCatching {
-            val reply = Http.get("https://api.gofile.io/createAccount")
-            val token = Http.jsonOrNull(reply.body)?.optJSONObject("data")?.optString("token", "") ?: ""
-            if (token.isNotEmpty()) return token
-        }
-        return ""
-    }
 
     /** The site's rotating token, scraped out of its config bundle (may be a decoy). */
-    private fun configWebsiteToken(): String {
-        val urls = listOf("https://gofile.io/dist/js/config.js", "https://gofile.io/dist/js/alljs.js")
-        for (url in urls) {
-            val reply = runCatching { Http.get(url) }.getOrNull() ?: continue
-            if (!reply.ok) continue
-            val at = reply.body.indexOf("appdata.wt")
-            if (at < 0) continue
-            val first = reply.body.indexOf('"', at)
-            val second = if (first < 0) -1 else reply.body.indexOf('"', first + 1)
-            if (first > 0 && second > first) return reply.body.substring(first + 1, second)
-        }
-        return ""
-    }
 
     /**
      * GoFile computes the website token on the client and validates it server-side:
@@ -233,29 +193,7 @@ object Downloader {
      * four hours. A stale or absent token is what produces "error-notPremium", so the candidates
      * cover the scraped value, the well-known constant, and the current and previous window.
      */
-    private fun websiteTokenCandidates(
-        configToken: String,
-        account: String,
-    ): List<String> {
-        val out = mutableListOf<String>()
-        if (configToken.isNotEmpty()) out += configToken
-        out += "4fd6sg89d7s6"
-        val window = System.currentTimeMillis() / 1000L / 14400L
-        val salts = listOf("9844d94d963d30", "12af056dacea0b")
-        for (salt in salts) {
-            for (w in window downTo window - 1) {
-                out += sha256Hex("$UA::en-US::$account::$w::$salt")
-            }
-        }
-        return out
-    }
 
-    private fun sha256Hex(value: String): String {
-        val digest = MessageDigest.getInstance("SHA-256").digest(value.toByteArray(Charsets.UTF_8))
-        val builder = StringBuilder()
-        digest.forEach { builder.append(String.format("%02x", it.toInt() and 0xFF)) }
-        return builder.toString()
-    }
 
     /* ---------------------------------------------------------------- tmpfiles */
 
