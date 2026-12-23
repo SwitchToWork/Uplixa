@@ -1,3 +1,4 @@
+import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -29,7 +30,7 @@ android {
     signingConfigs {
         create("release") {
             // The same key every time, so an update installs over the installed app.
-            val props = java.util.Properties()
+            val props = Properties()
             val file = rootProject.file("keystore.properties")
             if (file.exists()) {
                 file.inputStream().use { props.load(it) }
