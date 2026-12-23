@@ -8,15 +8,21 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.ui.platform.LocalContext
+import android.os.Build
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -222,6 +228,52 @@ private fun SystemBars(
 }
 
 /**
+ * The wallpaper's own palette, on Android 12 and up.
+ *
+ * Android derives a full colour scheme from the wallpaper and hands it over as a [ColorScheme]. The
+ * mapping below is the only work: Pebble has nine roles and Material has about thirty, so each one
+ * picks the nearest surface — the page from the background, cards from the surface, the inset panels
+ * from the containers, and the accent from `primary`.
+ *
+ * Status colours stay semantic: a success is still green even if the wallpaper is red.
+ */
+@Composable
+private fun dynamicPalette(
+    dark: Boolean,
+    pitchBlack: Boolean,
+): PebblePal? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return null
+    val context = LocalContext.current
+    val scheme =
+        if (dark) {
+            dynamicDarkColorScheme(context)
+        } else {
+            dynamicLightColorScheme(context)
+        }
+    val background = if (pitchBlack) Color.Black else scheme.background
+    val surface = if (pitchBlack) scheme.surface.copy(alpha = 1f).let { lerp(it, Color.Black, 0.55f) } else scheme.surface
+    return PebblePal(
+        dark = dark,
+        bg = background,
+        bgTop = lerp(background, surface, 0.35f),
+        card = surface,
+        panel = lerp(scheme.surfaceContainerHigh, background, 0.25f),
+        ink = scheme.onSurface,
+        muted = scheme.onSurfaceVariant,
+        hair = scheme.outlineVariant,
+        chip = scheme.surfaceContainerHigh,
+        seg = scheme.surfaceVariant,
+        accent = scheme.primary,
+        accentDeep = if (dark) lerp(scheme.primary, Color.White, 0.25f) else lerp(scheme.primary, Color.Black, 0.2f),
+        onAccent = scheme.onPrimary,
+        soft = if (dark) lerp(surface, scheme.primary, 0.22f) else lerp(surface, scheme.primary, 0.12f),
+        ok = if (dark) Color(0xFFA6D677) else Color(0xFF4C7A2B),
+        warn = if (dark) Color(0xFFEFC670) else Color(0xFFC08A1E),
+        danger = scheme.error,
+    )
+}
+
+/**
  * The theme the whole app draws in.
  *
  * [palette] is the room, [mode] decides which of its three variants is used, and [accentKey] tints
@@ -244,12 +296,16 @@ fun UplixaTheme(
             ThemeMode.DARK, ThemeMode.OLED -> true
         }
     val pitchBlack = mode == ThemeMode.OLED
+    // Dynamic is the wallpaper's scheme; everything else is one of the authored rooms. A device
+    // without the system colour engine falls back to Sage rather than showing nothing.
+    val fromWallpaper = if (palette == PaletteId.DYNAMIC) dynamicPalette(dark, pitchBlack) else null
     val pal =
-        remember(palette, dark, pitchBlack, accentKey) {
-            val base = UplixaPalettes.forPalette(palette, dark, pitchBlack)
+        remember(palette, dark, pitchBlack, accentKey, fromWallpaper) {
+            val base = fromWallpaper ?: UplixaPalettes.forPalette(palette, dark, pitchBlack)
             val hex = Accents.hex(accentKey)
             val tint = UplixaPalettes.hex(hex)
-            if (tint == null) base else UplixaPalettes.tinted(base, tint)
+            // A wallpaper's own accent is the point of the dynamic room: an override would undo it.
+            if (tint == null || fromWallpaper != null) base else UplixaPalettes.tinted(base, tint)
         }
     val scheme = remember(pal) { schemeOf(pal) }
     val typography = pebbleTypography()

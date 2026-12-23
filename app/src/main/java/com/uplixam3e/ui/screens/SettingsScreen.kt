@@ -418,7 +418,7 @@ private fun AppearanceSection(toast: (String, ToastTone) -> Unit) {
             footer = "Every palette has a light, a dark and a true-black room; the mode above picks which one you see.",
         ) {
             Column(Modifier.padding(horizontal = PebbleDim.cardPad, vertical = 6.dp)) {
-                PaletteId.entries.forEach { id ->
+                PaletteId.entries.filter { it != PaletteId.DYNAMIC || android.os.Build.VERSION.SDK_INT >= 31 }.forEach { id ->
                     val preview = UplixaPalettes.forPalette(id, dark = pal.dark)
                     val selected = id == PaletteId.fromKey(Prefs.palette)
                     Row(

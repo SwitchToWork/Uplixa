@@ -65,6 +65,7 @@ enum class PaletteId(
     TIDE("tide", "Tide", "Sea-glass greens."),
     GUNMETAL("gunmetal", "Gunmetal", "Steel greys with a cool accent."),
     COSMIC_VOID("cosmic_void", "Cosmic Void", "Near-black with violet."),
+    DYNAMIC("dynamic", "Dynamic", "Colour taken from your wallpaper, by Android itself."),
     ;
 
     companion object {

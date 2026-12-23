@@ -3,6 +3,15 @@
 Everything that has shipped in Uplixa. The app reads the same notes from
 `app/src/main/assets/changelog/`, under Settings → App → Changelog and About → Changelog.
 
+## 1.1.0 — 2026-12-23
+
+The wallpaper's own colours.
+
+- A **Dynamic** palette on Android 12+: the page, cards, panels and accent come from Android's own
+  colour engine, derived from the wallpaper.
+- Accent overrides are ignored while Dynamic is on — the wallpaper's accent is the point of it.
+- Below Android 12 the option is not offered; a stored choice falls back to Sage.
+
 ## 1.0.0 — 2026-12-23
 
 The first release.

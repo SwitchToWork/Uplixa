@@ -1,0 +1,10 @@
+VERSION: 1.1.0
+DATE: 2026-12-23
+STATUS: released
+
+The wallpaper's own colours
+
+- A Dynamic palette, on Android 12 and up: Android derives a colour scheme from your wallpaper and the app wears it — page, cards, panels and accent, all from the system engine.
+- The mapping is the only work: Pebble has nine roles and Material about thirty, so each role takes the nearest surface. Status colours stay semantic — a success is green even if the wallpaper is red.
+- Picking an accent override is ignored while Dynamic is on, because the wallpaper's accent is the point of it.
+- Below Android 12 the option is not offered, and a stored choice falls back to Sage rather than showing nothing.
