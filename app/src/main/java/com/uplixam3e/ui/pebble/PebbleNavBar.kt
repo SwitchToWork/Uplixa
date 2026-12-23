@@ -1,5 +1,18 @@
 package com.uplixam3e.ui.pebble
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.platform.LocalDensity
+import kotlinx.coroutines.launch
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -73,7 +86,8 @@ fun PebbleNavBar(
     modifier: Modifier = Modifier,
 ) {
     val pal = pebble
-    Row(
+    val motion = MaterialTheme.motionScheme
+    BoxWithConstraints(
         modifier =
             modifier
                 .fillMaxWidth()
@@ -86,15 +100,52 @@ fun PebbleNavBar(
                 .background(pal.card)
                 .border(1.dp, pal.hair, RoundedCornerShape(PebbleDim.pill))
                 .padding(horizontal = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        tabs.forEachIndexed { index, tab ->
-            PebbleNavItem(
-                tab = tab,
-                selected = index == selected,
-                onClick = { onSelect(index) },
-            )
+        val slot = maxWidth / tabs.size.coerceAtLeast(1)
+        val slotPx = with(LocalDensity.current) { slot.toPx() }
+        val rest = slotPx * selected
+
+        // One highlight, not five. It travels: the edge leading the way runs on the fast spatial
+        // spring and the trailing edge on the default one, so the pill stretches as it goes and
+        // settles into the slot — PebbleTube's bar, which is what makes a switch read as movement
+        // rather than as one square going out and another coming on.
+        val leading = remember { Animatable(rest) }
+        val trailing = remember { Animatable(rest + slotPx) }
+        LaunchedEffect(selected, slotPx) {
+            if (slotPx <= 0f) return@LaunchedEffect
+            val forward = rest > leading.value
+            launch {
+                leading.animateTo(rest, if (forward) motion.defaultSpatialSpec() else motion.fastSpatialSpec())
+            }
+            launch {
+                trailing.animateTo(rest + slotPx, if (forward) motion.fastSpatialSpec() else motion.defaultSpatialSpec())
+            }
+        }
+
+        Row(
+            Modifier
+                .fillMaxSize()
+                .drawBehind {
+                    // Nothing to draw before the first measurement, and nothing on a bar with no tabs.
+                    if (slotPx <= 0f) return@drawBehind
+                    val start = leading.value
+                    val end = maxOf(trailing.value, start + size.height)
+                    drawRoundRect(
+                        color = pal.soft,
+                        topLeft = Offset(start, 0f),
+                        size = Size(end - start, size.height),
+                        cornerRadius = CornerRadius(size.height / 2f),
+                    )
+                },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            tabs.forEachIndexed { index, tab ->
+                PebbleNavItem(
+                    tab = tab,
+                    selected = index == selected,
+                    onClick = { onSelect(index) },
+                )
+            }
         }
     }
 }
@@ -108,31 +159,32 @@ private fun RowScope.PebbleNavItem(
     val pal = pebble
     val haptics = LocalHapticFeedback.current
     val interaction = remember { MutableInteractionSource() }
-    val fill by animateColorAsState(
-        targetValue = if (selected) pal.soft else Color.Transparent,
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
-        label = "navFill",
-    )
+    val motion = MaterialTheme.motionScheme
     val tint by animateColorAsState(
         targetValue = if (selected) pal.accentDeep else pal.muted,
-        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
+        animationSpec = motion.fastEffectsSpec(),
         label = "navTint",
     )
     val glyph by animateFloatAsState(
         targetValue = if (selected) 1f else 0.92f,
-        animationSpec = androidx.compose.animation.core.spring(
-            dampingRatio = androidx.compose.animation.core.Spring.DampingRatioMediumBouncy,
-            stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow,
-        ),
+        animationSpec =
+            spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessMediumLow,
+            ),
         label = "navGlyph",
+    )
+    val labelScale by animateFloatAsState(
+        targetValue = if (selected) 1f else 0.96f,
+        animationSpec = motion.defaultSpatialSpec(),
+        label = "navLabelScale",
     )
     Box(
         modifier =
             Modifier
                 .weight(1f)
-                .height(58.dp)
+                .fillMaxHeight()
                 .clip(RoundedCornerShape(PebbleDim.pill))
-                .background(fill)
                 .pressScale(interaction, pressed = 0.94f)
                 .clickable(
                     interactionSource = interaction,
@@ -144,17 +196,24 @@ private fun RowScope.PebbleNavItem(
                 ),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier.graphicsLayer {
+                scaleX = labelScale
+                scaleY = labelScale
+            },
+        ) {
             Icon(
                 imageVector = tab.icon,
                 contentDescription = tab.label,
                 tint = tint,
-                modifier = Modifier
-                    .size(24.dp)
-                    .graphicsLayer {
-                        scaleX = glyph
-                        scaleY = glyph
-                    },
+                modifier =
+                    Modifier
+                        .size(24.dp)
+                        .graphicsLayer {
+                            scaleX = glyph
+                            scaleY = glyph
+                        },
             )
             Spacer(Modifier.height(2.dp))
             Text(

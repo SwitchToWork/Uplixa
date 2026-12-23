@@ -1,0 +1,8 @@
+VERSION: 1.0.1
+DATE: 2026-12-23
+STATUS: released
+
+A bar that moves
+
+- The navigation has one highlight now, not one per tab. It travels between slots instead of a square going out and another coming on: the edge leading the way runs on the fast spatial spring and the trailing edge on the default one, so the pill stretches as it goes and settles — PebbleTube's bar.
+- Each tab's glyph still springs a little larger when it is the one in front, and its label settles with it.

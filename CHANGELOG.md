@@ -3,6 +3,14 @@
 Everything that has shipped in Uplixa. The app reads the same notes from
 `app/src/main/assets/changelog/`, under Settings → App → Changelog and About → Changelog.
 
+## 1.0.1 — 2026-12-23
+
+A bar that moves.
+
+- The navigation has one highlight that travels between slots, stretching on the way — the
+  leading edge on the fast spatial spring, the trailing edge on the default one.
+- A tab's glyph still springs larger when it is in front, and its label settles with it.
+
 ## 1.0.0 — 2026-12-23
 
 The first release.
