@@ -57,8 +57,14 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y rpm libfuse2 || sudo apt-get install -y rpm
-      - name: Package the .deb, the .rpm and the AppImage
-        run: ./gradlew --no-daemon --stacktrace :desktop:packageDeb :desktop:packageRpm :desktop:packageAppImage
+      # One format per invocation: all three share the same intermediate app image, and asking for
+      # them in a single graph trips Gradle's implicit-dependency check.
+      - name: Package the .deb
+        run: ./gradlew --no-daemon --stacktrace :desktop:packageDeb
+      - name: Package the .rpm
+        run: ./gradlew --no-daemon --stacktrace :desktop:packageRpm
+      - name: Package the AppImage
+        run: ./gradlew --no-daemon --stacktrace :desktop:packageAppImage
       - name: Upload the packages
         uses: actions/upload-artifact@v4
         with:
