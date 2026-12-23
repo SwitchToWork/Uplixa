@@ -119,12 +119,9 @@ fun ServerScreen(
         scope.launch {
             // No user name given? A server hands over an address and a password, so try the accounts
             // one of those is almost always for, and remember whichever answers.
-            val candidates =
-                if (user.trim().isEmpty()) {
-                    listOf("root", "ubuntu", "user", "admin", "debian")
-                } else {
-                    listOf(user.trim())
-                }
+            // Whatever the pasted line named, then the accounts a build box usually has.
+            val usual = listOf("root", "ubuntu", "user", "admin", "debian")
+            val candidates = (listOf(user.trim()) + usual).filter { it.isNotEmpty() }.distinct()
             var made: SshServer? = null
             var failure: String? = null
             for (candidate in candidates) {
@@ -317,25 +314,21 @@ fun ServerScreen(
                         Spacer(Modifier.height(16.dp))
                         Text("Server", style = PebbleType.eyebrow, color = pal.muted)
                         Spacer(Modifier.height(8.dp))
-                        PebbleTextField(
-                            value = host,
-                            onValueChange = { host = it },
-                            placeholder = "build.example.in",
-                        )
-                        Spacer(Modifier.height(8.dp))
+                        // No user name on the page: a build server is an address and a password.
+                        // If the pasted line names an account, it is kept and used silently.
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             PebbleTextField(
                                 value = port,
                                 onValueChange = { port = it.filter { c -> c.isDigit() }.take(5) },
-                                placeholder = "22",
-                                modifier = Modifier.weight(0.35f),
+                                placeholder = "port (22)",
+                                modifier = Modifier.weight(0.4f),
                                 keyboardType = KeyboardType.Number,
                             )
                             PebbleTextField(
-                                value = user,
-                                onValueChange = { user = it },
-                                placeholder = "user (optional)",
-                                modifier = Modifier.weight(0.65f),
+                                value = host,
+                                onValueChange = { host = it },
+                                placeholder = "server address",
+                                modifier = Modifier.weight(0.6f),
                             )
                         }
                         Spacer(Modifier.height(8.dp))
@@ -362,10 +355,10 @@ fun ServerScreen(
                         )
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "Address and password are enough: with the user name left empty the app " +
-                                "tries root, ubuntu, user, admin and debian, and keeps the one that " +
-                                "answers. The password stays in this app's private storage on this " +
-                                "phone and is sent only to the server typed here.",
+                            "An address and a password is the whole form: the app works out the " +
+                                "login itself, and keeps whichever account answers. The password " +
+                                "stays in this app's private storage on this phone and is sent only " +
+                                "to the server typed here.",
                             style = PebbleType.caption,
                             color = pal.muted,
                         )

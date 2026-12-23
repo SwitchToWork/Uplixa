@@ -3,6 +3,13 @@
 Everything that has shipped in Uplixa. The app reads the same notes from
 `app/src/main/assets/changelog/`, under Settings → App → Changelog and About → Changelog.
 
+## 1.0.7 — 2026-12-23
+
+Only an address and a password.
+
+- The user name is gone from the Build server page; the app works out the login itself and keeps
+  whichever account answers.
+
 ## 1.0.6 — 2026-12-23
 
 Address and password are enough.
