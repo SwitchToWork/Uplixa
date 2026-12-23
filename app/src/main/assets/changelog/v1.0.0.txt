@@ -22,9 +22,13 @@ Encryption and Drive
 - Wormhole: RFC 8188 AES-128-GCM, encrypted on the device, with the key in the link's fragment so it never reaches the server.
 - Google Drive through Android's own file picker: no sign-in, no token, no client id — the Drive app performs the write with the permission you grant.
 
+Look
+
+- Light, dark and a black room for OLED screens, eighteen palettes, and a Dynamic palette that wears the colour Android derives from your wallpaper.
+- Six launcher icons, and every surface fading from one room to the next.
+
 The app
 
-- Light, dark and true black, eighteen palettes, six launcher icons, and every surface fading from one room to the next.
 - One-handed pages: Upload, Download and Files keep their one action above the bar, and the navigation steps aside for any panel or page opened over it.
 - Setup pages on first run, with a Developer page that reads the real Telegram channel and the real repository.
 - Changelog in the app, one file per release, and What's New reading the file that shipped with the build.

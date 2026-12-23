@@ -44,7 +44,7 @@ enum class ThemeMode(
     SYSTEM("system", "System", "Follow the phone's own light and dark setting."),
     LIGHT("light", "Light", "Always the light room."),
     DARK("dark", "Dark", "Always the dark room."),
-    OLED("oled", "True black", "The dark room, with the page at #000000."),
+    OLED("oled", "Black", "The dark room, with the page at #000000 — for OLED screens."),
     ;
 
     companion object {

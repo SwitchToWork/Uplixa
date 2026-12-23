@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -454,7 +455,12 @@ private fun AppearanceSection(toast: (String, ToastTone) -> Unit) {
 
         PebbleGroup(header = "Accent") {
             Column(Modifier.padding(PebbleDim.cardPad)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                // Equal shares of the row: eight dots at a fixed size overflowed, and the last one
+                // was squeezed thin against the edge.
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     Accents.all.forEach { accent ->
                         val color =
                             if (accent.hex == null) {
@@ -465,7 +471,8 @@ private fun AppearanceSection(toast: (String, ToastTone) -> Unit) {
                         val chosen = accent.key == Prefs.accent
                         Box(
                             Modifier
-                                .size(34.dp)
+                                .weight(1f)
+                                .aspectRatio(1f)
                                 .clip(CircleShape)
                                 .background(color)
                                 .then(if (chosen) Modifier.border(2.dp, pal.ink, CircleShape) else Modifier)
