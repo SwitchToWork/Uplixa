@@ -63,8 +63,47 @@ jobs:
         run: ./gradlew --no-daemon --stacktrace :desktop:packageDeb
       - name: Package the .rpm
         run: ./gradlew --no-daemon --stacktrace :desktop:packageRpm
-      - name: Package the AppImage
-        run: ./gradlew --no-daemon --stacktrace :desktop:packageAppImage
+      # The app image jpackage leaves behind is what both of these wrap: a tarball that runs on any
+      # distribution without FUSE, and a single-file AppImage for people who prefer one file.
+      - name: Package the portable build
+        run: ./gradlew --no-daemon --stacktrace :desktop:createDistributable
+
+      - name: Wrap the AppImage
+        env:
+          ARCH_NAME: ${{ matrix.arch }}
+        run: |
+          set -eux
+          APP_DIR="desktop/build/compose/binaries/main/app/Uplixa"
+          mkdir -p dist "$APP_DIR.AppDir/usr"
+          tar -czf "dist/uplixa-1.0.0-linux-${ARCH_NAME}.tar.gz" \
+            -C desktop/build/compose/binaries/main/app Uplixa
+          cp -r "$APP_DIR"/* "$APP_DIR.AppDir/usr/"
+          cp desktop/icons/icon.png "$APP_DIR.AppDir/uplixa.png"
+          cat > "$APP_DIR.AppDir/uplixa.desktop" <<'DESKTOP'
+          [Desktop Entry]
+          Type=Application
+          Name=Uplixa
+          Comment=Upload to nine free hosts, download straight from a link.
+          Exec=uplixa
+          Icon=uplixa
+          Categories=Utility;
+          Terminal=false
+          DESKTOP
+          cat > "$APP_DIR.AppDir/AppRun" <<'APPRUN'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          exec "$HERE/usr/bin/Uplixa" "$@"
+          APPRUN
+          chmod +x "$APP_DIR.AppDir/AppRun"
+          case "$ARCH_NAME" in
+            x64) TOOL_ARCH=x86_64 ;;
+            *) TOOL_ARCH=aarch64 ;;
+          esac
+          curl -sSL -o appimagetool \
+            "https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-${TOOL_ARCH}.AppImage"
+          chmod +x appimagetool
+          ARCH="$TOOL_ARCH" ./appimagetool --appimage-extract-and-run \
+            "$APP_DIR.AppDir" "dist/uplixa-1.0.0-${TOOL_ARCH}.AppImage"
       - name: Upload the packages
         uses: actions/upload-artifact@v4
         with:
@@ -72,5 +111,6 @@ jobs:
           path: |
             desktop/build/compose/binaries/main/deb/*.deb
             desktop/build/compose/binaries/main/rpm/*.rpm
-            desktop/build/compose/binaries/main/appimage/*.AppImage
+            dist/*.AppImage
+            dist/*.tar.gz
           if-no-files-found: error
