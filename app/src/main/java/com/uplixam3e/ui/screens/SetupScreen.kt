@@ -10,7 +10,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -244,12 +243,7 @@ fun SetupScreen(
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .padding(horizontal = PebbleDim.gutter)
-                    .padding(bottom = 14.dp, top = 8.dp)
-                    // The footer is a card too, so the page is rounded at both ends.
-                    .clip(RoundedCornerShape(PebbleDim.panel + 4.dp))
-                    .background(pal.card)
-                    .border(1.dp, pal.hair, RoundedCornerShape(PebbleDim.panel + 4.dp))
-                    .padding(horizontal = 10.dp, vertical = 10.dp),
+                    .padding(bottom = 18.dp, top = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

@@ -1,9 +1,0 @@
-VERSION: 1.1.1
-DATE: 2026-12-23
-STATUS: released
-
-Real notes, and a calmer change of tab
-
-- What's New reads the changelog file that shipped with this build, instead of a block of text compiled into the app. The Changelog page and What's New now come from the same real files.
-- The Got it button sits at the foot of the page, above the navigation inset rather than above a bar that is not there, and it no longer announces that the notes were marked read.
-- A tab change is a fade-through: the page you leave is gone in 120ms and the one you arrive on settles up from 97% over 280ms, instead of both fading through each other.

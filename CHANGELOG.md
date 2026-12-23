@@ -3,22 +3,6 @@
 Everything that has shipped. The app carries the same notes in `app/src/main/assets/changelog/`,
 one file per release, under **Settings → App → Changelog** (and **About → Changelog**).
 
-## 1.1.1 — 2026-12-23
-
-Real notes, and a calmer change of tab.
-
-- What's New reads the changelog file that shipped with the build; no notes are compiled into the app.
-- The Got it button sits at the foot of the page, and no longer toasts that the notes were read.
-- A tab change is a fade-through, not a cross-fade.
-
-## 1.1.0 — 2026-12-23
-
-Rounded at both ends, and a reorder that sticks.
-
-- Every header and every footer is a rounded card.
-- The panel's host row reorders on release, against the order on screen, instead of mutating the
-  list mid-gesture and snapping back.
-
 ## 1.0.9 — 2026-12-23
 
 Labels that fit.

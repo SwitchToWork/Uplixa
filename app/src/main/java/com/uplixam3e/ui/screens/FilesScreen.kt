@@ -10,7 +10,6 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -151,12 +150,9 @@ fun FilesScreen(toast: (String, ToastTone) -> Unit) {
         Column(
             Modifier
                 .fillMaxWidth()
-                .padding(horizontal = PebbleDim.gutter)
                 .padding(bottom = PebbleDim.navClearance)
-                .clip(RoundedCornerShape(PebbleDim.panel + 4.dp))
-                .background(pebble.card)
-                .border(1.dp, pebble.hair, RoundedCornerShape(PebbleDim.panel + 4.dp))
-                .padding(horizontal = 10.dp, vertical = 10.dp),
+                .background(pebble.bg)
+                .padding(horizontal = PebbleDim.gutter),
         ) {
             PebbleSegmented(
                 options = MediaKind.entries.map { it.label },

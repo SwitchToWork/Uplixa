@@ -19,8 +19,10 @@ android {
         targetSdk = 36
         // The public version restarts at 1.0.0 with the rebrand. versionCode must keep climbing:
         // Android refuses to install a build whose code is lower than the one already there.
-        versionCode = 23
-        versionName = "1.1.1"
+        // Back on the 1.0.9 code after the rounded-chrome build was reverted. The code stays high
+        // so this installs over the newer builds instead of being refused as a downgrade.
+        versionCode = 24
+        versionName = "1.0.9"
         vectorDrawables {
             useSupportLibrary = true
         }

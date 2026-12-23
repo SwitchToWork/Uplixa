@@ -8,8 +8,6 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -123,17 +121,8 @@ fun UplixaRoot() {
                 Box(Modifier.fillMaxSize()) {
                     AnimatedContent(
                         targetState = tab,
-                        // A fade-through, the way a tab change should read: the page you leave is
-                        // gone in 120ms, and the one you arrive on settles up from 97% over 280ms.
-                        // A plain cross-fade showed both at once and looked like a smear.
                         transitionSpec = {
-                            (
-                                fadeIn(tween(durationMillis = 280, delayMillis = 40)) +
-                                    scaleIn(initialScale = 0.97f, animationSpec = tween(280))
-                                ) togetherWith (
-                                fadeOut(tween(120)) +
-                                    scaleOut(targetScale = 1.02f, animationSpec = tween(120))
-                                )
+                            fadeIn(tween(220)) togetherWith fadeOut(tween(120))
                         },
                         label = "tab",
                         // The page's wash runs under the status bar; the content starts below it, so
