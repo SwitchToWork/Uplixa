@@ -236,17 +236,27 @@ fun SetupScreen(
                 }
             }
 
-            // The one action, at the foot, where a thumb already is.
-            Column(
+            // Both actions on one line, at the foot, where a thumb already is: Back is a narrow
+            // pill beside the one the page is asking for, rather than a second full-width row.
+            Row(
                 Modifier
                     .fillMaxWidth()
                     .navigationBarsPadding()
                     .padding(horizontal = PebbleDim.gutter)
-                    .padding(bottom = 20.dp, top = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp),
+                    .padding(bottom = 18.dp, top = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (index > 0) {
+                    PebbleSecondaryButton(
+                        text = "Back",
+                        icon = PebbleIcons.ArrowBackIosNew,
+                        onClick = { index -= 1 },
+                        modifier = Modifier.weight(0.38f),
+                    )
+                }
                 PebblePrimaryButton(
-                    text = if (last) "Start using Uplixa" else "Continue",
+                    text = if (last) "Start" else "Continue",
                     icon = if (last) PebbleIcons.Check else PebbleIcons.ArrowForward,
                     onClick = {
                         if (last) {
@@ -256,15 +266,8 @@ fun SetupScreen(
                             index += 1
                         }
                     },
+                    modifier = Modifier.weight(if (index > 0) 0.62f else 1f),
                 )
-                if (index > 0) {
-                    PebbleSecondaryButton(
-                        text = "Back",
-                        icon = PebbleIcons.ArrowBackIosNew,
-                        onClick = { index -= 1 },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
             }
         }
     }

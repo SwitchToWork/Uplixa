@@ -80,9 +80,8 @@ fun PebbleNavBar(
                 .navigationBarsPadding()
                 .padding(horizontal = PebbleDim.gutter, vertical = 8.dp)
                 .height(70.dp)
-                // A solid slab, not glass: the bar sits over a list that scrolls, and a translucent
-                // surface made the labels fight the rows behind them.
-                .shadow(6.dp, RoundedCornerShape(PebbleDim.pill), clip = false)
+                // A flat slab: no glass, no blur, no shadow. The hairline is what separates it from
+                // the page — a shadow over a dark room only reads as a smudge around the bar.
                 .clip(RoundedCornerShape(PebbleDim.pill))
                 .background(pal.card)
                 .border(1.dp, pal.hair, RoundedCornerShape(PebbleDim.pill))

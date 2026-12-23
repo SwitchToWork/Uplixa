@@ -1,0 +1,8 @@
+VERSION: 1.0.8
+DATE: 2026-12-23
+STATUS: released
+
+Two buttons, one line
+
+- The setup pages keep their two actions on a single row: Back is a narrow pill beside the one the page is asking for, instead of a second full-width row. The last step's button says Start.
+- The navigation bar loses its shadow. It is a flat slab with a hairline now — on a dark page a shadow only read as a smudge around the bar.

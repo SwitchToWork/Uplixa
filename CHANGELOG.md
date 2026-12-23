@@ -3,6 +3,13 @@
 Everything that has shipped. The app carries the same notes in `app/src/main/assets/changelog/`,
 one file per release, under **Settings → App → Changelog** (and **About → Changelog**).
 
+## 1.0.8 — 2026-12-23
+
+Two buttons, one line.
+
+- The setup pages put Back and Continue on one row, Back as a narrow pill.
+- The navigation bar loses its shadow: a flat slab with a hairline.
+
 ## 1.0.7 — 2026-12-23
 
 The bar stays, and setup tells the truth.
