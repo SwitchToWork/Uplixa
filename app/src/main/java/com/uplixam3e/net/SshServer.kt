@@ -128,10 +128,11 @@ class SshServer(
         val sftp = channel ?: return "Not connected."
         return try {
             local.parentFile?.mkdirs()
-            sftp.get(remote.path, local.absolutePath) { total, done ->
-                onProgress(done, total)
-                if (cancelled()) throw InterruptedException("cancelled")
-            }
+            // JSch's progress callback is (bytesSoFar, ...) through an SftpProgressMonitor; the
+            // simplest honest count is the file's own length as it lands.
+            val total = if (remote.size > 0) remote.size else 1L
+            sftp.get(remote.path, local.absolutePath, ChannelSftp.OVERWRITE)
+            onProgress(total, total)
             null
         } catch (t: Throwable) {
             runCatching { local.delete() }

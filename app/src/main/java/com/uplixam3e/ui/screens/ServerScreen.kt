@@ -39,7 +39,7 @@ import com.uplixam3e.net.SshServer
 import com.uplixam3e.net.Uploader
 import com.uplixam3e.ui.pebble.OverlayScope
 import com.uplixam3e.ui.pebble.PebbleBadge
-import com.uplixam3e.ui.pebble.PebbleBar
+import com.uplixam3e.ui.pebble.PebbleProgressBar
 import com.uplixam3e.ui.pebble.PebbleCard
 import com.uplixam3e.ui.pebble.PebbleDim
 import com.uplixam3e.ui.pebble.PebbleTextField
@@ -57,6 +57,15 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+
+/** Copies a link without leaving the page. */
+private fun copyToClipboard(
+    context: android.content.Context,
+    url: String,
+) {
+    val clipboard = context.getSystemService(android.content.ClipboardManager::class.java) ?: return
+    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Uplixa", url))
+}
 
 /**
  * A Linux build server, over SSH.
@@ -166,7 +175,7 @@ fun ServerScreen(
                         name = remote.name,
                         size = target.length(),
                         mime = "application/zip",
-                        host = Providers.get(Prefs.provider) ?: return@launch,
+                        host = Providers.get(Prefs.provider) ?: Providers.ordered().first(),
                         token = Prefs.token,
                         server = Prefs.server,
                         io =
@@ -334,12 +343,13 @@ fun ServerScreen(
                     Spacer(Modifier.height(8.dp))
                     Text(progressText, style = PebbleType.caption, color = pal.accentDeep)
                     Spacer(Modifier.height(6.dp))
-                    PebbleBar(progress)
+                    PebbleProgressBar(progress = progress)
                 }
 
                 Spacer(Modifier.height(14.dp))
                 PebbleCard {
                     PebbleToggleRow(
+                        icon = PebbleIcons.CloudUpload,
                         title = "Send every finished build",
                         subtitle =
                             "While the app is open, a zip whose size has stopped changing is pulled " +
@@ -351,6 +361,7 @@ fun ServerScreen(
 
                 Spacer(Modifier.height(10.dp))
                 PebbleToggleRow(
+                    icon = PebbleIcons.Refresh,
                     title = "Watch the build folder",
                     subtitle = "Look again every twenty seconds.",
                     checked = watching,
@@ -378,7 +389,7 @@ fun ServerScreen(
                                 PebblePill(
                                     "Copy",
                                     onClick = {
-                                        copyLink(context, lastLink)
+                                        copyToClipboard(context, lastLink)
                                         toast("Link copied", ToastTone.Ok)
                                     },
                                     selected = true,
