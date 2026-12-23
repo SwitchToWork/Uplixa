@@ -12,3 +12,5 @@ local.properties
 *.aab
 *.keystore
 !debug.keystore
+# The release key is committed on purpose: every build must share one signature.
+!release.keystore

@@ -46,7 +46,7 @@ jobs:
           cp app/build/outputs/apk/debug/app-debug.apk "dist/uplixa-${short}-debug.apk"
           for apk in app/build/outputs/apk/release/*.apk; do
             [ -e "$apk" ] || continue
-            cp "$apk" "dist/uplixa-${short}-release-unsigned.apk"
+            cp "$apk" "dist/uplixa-${short}-release.apk"
           done
           ls -lh dist
 
@@ -63,7 +63,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: uplixa-release
-          path: dist/*release-unsigned.apk
+          path: dist/*release.apk
           if-no-files-found: warn
 
       # Keeps the compiler output when the build fails, so the run does not have to be re-read.

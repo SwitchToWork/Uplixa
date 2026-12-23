@@ -19,16 +19,40 @@ android {
         targetSdk = 36
         // The public version restarts at 1.0.0 with the rebrand. versionCode must keep climbing:
         // Android refuses to install a build whose code is lower than the one already there.
-        versionCode = 25
-        versionName = "1.0.9"
+        versionCode = 26
+        versionName = "1.1.0"
         vectorDrawables {
             useSupportLibrary = true
+        }
+    }
+
+    signingConfigs {
+        create("release") {
+            // The same key every time, so an update installs over the installed app.
+            val props = java.util.Properties()
+            val file = rootProject.file("keystore.properties")
+            if (file.exists()) {
+                file.inputStream().use { props.load(it) }
+            }
+            storeFile = rootProject.file(props.getProperty("storeFile", "release.keystore"))
+            storeType = props.getProperty("storeType", "PKCS12")
+            storePassword = props.getProperty("storePassword")
+            keyAlias = props.getProperty("keyAlias")
+            keyPassword = props.getProperty("keyPassword")
         }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
+            // Signed with the release key when it is present; a debug-signed release would not
+            // update an installed copy.
+            signingConfig =
+                if (rootProject.file("keystore.properties").exists()) {
+                    signingConfigs.getByName("release")
+                } else {
+                    signingConfigs.getByName("debug")
+                }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",

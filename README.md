@@ -1,98 +1,114 @@
+<div align="center">
+
+<br/>
+
+<img src="Logo.png" alt="Uplixa app icon" width="160" />
+
 # Uplixa
 
-Upload to twelve free hosts, download straight from a link, and share from any app —
-as a native Kotlin app, drawn in Pebble's design language.
+### An upload client for Android, in the Pebble design language
 
-**Package:** `com.uplixam3e` · **Version:** 1.0.0 · **Licence:** GPL-3.0
+<br/>
 
-This is a full rewrite of [Uplixa](https://github.com/SwitchToWork/Uplixa) 3.6.1, which was a Java
-app with a WebView for its interface. Every screen here is Compose, and every transfer engine is
-Kotlin. Nothing is loaded from `assets/www` any more: there is no WebView, no JavaScript bridge and
-no HTML.
+[![Latest release](https://img.shields.io/github/v/release/SwitchToWork/Uplixa?style=for-the-badge&labelColor=0d1117)](https://github.com/SwitchToWork/Uplixa/releases)
+[![Downloads](https://img.shields.io/github/downloads/SwitchToWork/Uplixa/total?style=for-the-badge&labelColor=0d1117)](https://github.com/SwitchToWork/Uplixa/releases)
+[![Stars](https://img.shields.io/github/stars/SwitchToWork/Uplixa?style=for-the-badge&labelColor=0d1117)](https://github.com/SwitchToWork/Uplixa/stargazers)
+[![License](https://img.shields.io/github/license/SwitchToWork/Uplixa?style=for-the-badge&labelColor=0d1117)](https://github.com/SwitchToWork/Uplixa/blob/uplixa-m3e/LICENSE)
 
-## What it does
+<br/>
 
-**Upload** — twelve hosts, grouped by size, from GoFile's "no fixed limit" to file.io's 2 GB.
-Anonymous where the host allows it; Pixeldrain and send.cm take an API key, GoFile takes an optional
-account token. A host that refuses a file type (FileDitch and an `.apk`, say) is retried on GoFile
-rather than failed. The link is copied to the clipboard the moment it lands, and kept on the Links
-page afterwards.
+[**About**](#about) · [**Features**](#features) · [**What's new**](#whats-new) · [**Install**](#install) · [**Build**](#build) · [**Credits**](#credits)
 
-**Download** — paste a link, or open one from another app. GoFile, Pixeldrain and tmpfiles.org links
-are resolved to the file behind them; anything else is fetched as it is. Up to sixteen connections
-per file, five files at a time, pause and resume that keeps the bytes already fetched, a speed cap
-shared across every part, Wi-Fi-only as a hard stop with a reason on the row, and SHA-256 of the
-finished file. A host that answers `403` or `429` to parallel parts is remembered for the rest of
-the run and falls back to one connection.
+---
 
-**Encrypted and personal hosts** — Wormhole, which encrypts on the device (RFC 8188) and puts the
-key in the link's fragment so it never reaches the server, and Google Drive, written through
-Android's own file picker: the Drive app does the write with the permission the user grants in one
-dialog, so Uplixa holds no token and never calls Google's API. No OAuth client, no sign-in, and
-nothing that can put an account at risk.
+</div>
 
-**Files** — the phone's own photos, videos and audio through MediaStore, one tap to upload.
+## About
 
-**The share panel** — sharing a file from any app, or opening one of the hosts' links, opens a
-sheet at the foot of the screen over whatever you were doing; the full app never comes up. It shows
-each file's own progress, the link with Copy and Share the moment it lands, and Pause/Resume on a
-download. "Open Uplixa" expands into the app. The window is transparent and undimmed, the sheet
-drags down to dismiss, and the transfer keeps running when it does.
+**Uplixa** is a free, open-source upload client for Android, in the [Pebble](https://github.com/SwitchToWork/Auris)
+design language. Send a file to twelve free hosts, download straight from a link, and share from any
+app — no account, no tracking, no store listing.
 
-**Notifications** — one ongoing row while transfers run, one finished row per file with the link or
-the saved file as its action.
+It is a rewrite: Uplixa 3.6.1 was a Java app with a WebView for its interface, and every screen here
+is Compose, with every transfer engine ported to Kotlin.
 
-## The look
+- **Author** — BonkerUnkil (Bonki), owned by MockUpToAlive · [Telegram](https://t.me/WorkFluentlySupport)
+- **Original app** — Uplixa 3.6.1 · [SwitchToWork/Uplixa](https://github.com/SwitchToWork/Uplixa/tree/main)
+- **Design language** — Pebble, by Convx Project · [SwitchToWork/Auris](https://github.com/SwitchToWork/Auris)
+- **Licence** — GPL-3.0 · [LICENSE](LICENSE) and [NOTICE](NOTICE)
 
-Pebble's design language, carried over rather than imitated:
+## Features
 
-- **Palette roles, not colours.** A screen asks for a *card*, a *panel*, *ink*, *muted ink* and a
-  *hairline*; the palette decides what those are. Eighteen palettes, each with a light, a dark and a
-  true-black room, and an accent that tints the page a little rather than only the buttons.
-- **Three radii and nothing else:** a card (28), an inset panel (22), a pill (fully round).
-- **One type scale,** set in OneGit Sans, bundled: heavy headings with negative tracking, semibold
-  captions, numbers as the largest thing on a page.
-- **One floating glass bar** with five tabs, a wash under the tab in force, and content that scrolls
-  under it.
-- **One voice for popups:** a drag-to-dismiss sheet, a pill-button dialog, and a small bar for
-  "Link copied". No Material snackbars, no stock bottom sheets.
+- **Twelve hosts, one list** — GoFile, Buzzheavier, FileDitch, send.cm, Pixeldrain, temp.sh, filebin,
+  VikingFile, Wormhole, file.io, tmpfiles and your own server. Each says its size limit honestly.
+- **A share panel, not a second app** — share a file from any app and it uploads as a sheet over what
+  you were doing. The host row is every host, one tap each, reorderable by dragging.
+- **Downloads that survive** — parts, resume, a speed cap, Wi-Fi only, SHA-256, and a queue that keeps
+  going when the app is closed.
+- **Wormhole, encrypted on the device** — RFC 8188 AES-128-GCM, with the key in the link's fragment so
+  it never reaches the server.
+- **Google Drive without a Google sign-in** — the file is written through Android's own picker, so the
+  Drive app does it with the permission you grant, and Uplixa never holds a token.
+- **Yours to look at** — light, dark and true black, eighteen palettes, six launcher icons, and every
+  surface fading from one room to the next.
 
-Motion is the same three specs Pebble uses: a critically damped spring for a page, a 300 ms
-fade-through for a tab, a 200 ms tween for a control changing state.
+## What's new
+
+| | |
+|---|---|
+| **New** | The share panel in Material 3's expressive register — cookie-shaped tiles that spring in, cards whose shape and colour answer their state, and large buttons |
+| | Every host in the panel, in a scrolling row you can reorder by dragging and flip to either end |
+| | Setup pages: a weighted progress rail, a hero with satellites, the real controls for each step, and a Developer page |
+| | Changelog in the app — one file per release, under Settings → App → Changelog |
+| **Better** | One-handed pages: Upload, Download and Files keep their one action above the bar |
+| | The navigation is a flat slab that steps aside for any panel or page opened over it |
+| | What's New reads the changelog file that shipped with the build, not a block of text compiled into it |
+| | Real data where it belongs: Telegram's own preview for the channel, GitHub's API for the stars |
+| **Fixed** | The panel's host row reorders on release, and a finished upload is re-sent when you change its host |
+| | Pictures stay put: the About portraits and the Files thumbnails are kept in memory across scrolls |
+| | The share panel's window is see-through again, instead of black behind the sheet |
+
+## Install
+
+Download the APK from the [releases page](https://github.com/SwitchToWork/Uplixa/releases) and open
+it. Android will ask you to allow installs from this source the first time.
+
+Every release is signed with the same key, so a new version **installs over the old one** — no
+uninstalling, no lost queue or settings. The one exception is the first build after a change of
+signing key: that one needs a single uninstall, and every update after it installs in place.
 
 ## Build
 
-```bash
-./gradlew assembleDebug        # app/build/outputs/apk/debug/app-debug.apk
+JDK 17+, the Android SDK, then:
+
+```sh
+./gradlew :app:assembleRelease
 ```
 
-Needs JDK 17 and the Android SDK (compileSdk 37). CI builds a debug APK on every push — see
-`.github/workflows/build-apk.yml`.
+The release build is signed from `keystore.properties` and `release.keystore`, both in the
+repository so that a build from any machine installs over the last one. That is a deliberate
+trade-off, and worth saying plainly: anyone holding those files can sign an APK that Android will
+accept as Uplixa. If you fork this, generate your own key and keep it to yourself.
 
-## Layout
+The workflow in `.github/workflows/build-apk.yml` builds both the debug and the signed release APK
+on every push; `.github/workflows/release-apk.yml` publishes them when a `v*` tag is pushed.
 
-```
-app/src/main/java/com/uplixam3e/
-  MainActivity.kt          the one activity, and the door files come in through
-  UplixaApp.kt             process wiring: settings, engines, the service rule
-  core/                    Prefs, Logs, LinkStore, Fmt (sizes, speeds, kinds)
-  net/                     Providers, Http, Uploader, Downloader, Downloads,
-                           Wormhole (+ crypto), Drive (+ loopback auth), Notifier
-  engine/UploadEngine.kt   the upload queue
-  service/TransferService  foreground service that keeps a transfer alive
-  media/MediaLibrary.kt    MediaStore reads for the Files page
-  ui/theme/                palettes, type scale, shapes, motion, the theme itself
-  ui/pebble/               the components, the icons, the nav bar, sheet and dialog
-  ui/screens/              Upload, Files, Links, Download, Settings
-```
+## Credits
 
-## Notes and limits
+**Uplixa** — by **BonkerUnkil (Bonki)**, age 20. Prompt engineering, Android debugging, UI/UX design.
+Owned by **MockUpToAlive**. Telegram: [@WorkFluentlySupport](https://t.me/WorkFluentlySupport).
 
-- The transfer engines are a straight port, so the hosts, their endpoints and their quirks are the
-  same as 3.6.1. GoFile now restricts resolving other people's links (its listing API is
-  Premium-only), which the app reports as it happens rather than hiding.
-- Google Drive goes through the system picker (SAF) rather than OAuth: no client id, no token, no
-  Play Services dependency, and no policy exposure for the account. The trade-off is that the app
-  cannot list or manage Drive files — the Drive app owns that — and the file lands wherever the user
-  points the picker.
-- The activity log is kept in memory for the session, not written to disk.
+**Pebble** — the design language, by **Convx Project**
+([SwitchToWork/Auris](https://github.com/SwitchToWork/Auris)) and carried into this app from
+**PebbleTube**. The palette roles, the type scale, the three radii, the component vocabulary and the
+1,115-glyph icon set are theirs.
+
+**Uplixa 3.6.1** — the Java app this rewrites. Every host endpoint, the segmented downloader,
+Wormhole's encryption and the original panel come from it.
+
+**OneGit Sans** — the typeface, bundled with PebbleTube.
+
+**Material Symbols** — the icon set, by **Google LLC**
+([material-design-icons](https://github.com/google/material-design-icons)).
+
+All of it is free software; this is too. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
