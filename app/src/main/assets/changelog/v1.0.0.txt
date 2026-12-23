@@ -32,4 +32,5 @@ The app
 - One-handed pages: Upload, Download and Files keep their one action above the bar, and the navigation steps aside for any panel or page opened over it.
 - Setup pages on first run, with a Developer page that reads the real Telegram channel and the real repository.
 - Changelog in the app, one file per release, and What's New reading the file that shipped with the build.
+- What's New clears the status bar, and its Got it button sits on a solid footer instead of over the notes.
 - Signed with one key, so a new build installs over the installed app.

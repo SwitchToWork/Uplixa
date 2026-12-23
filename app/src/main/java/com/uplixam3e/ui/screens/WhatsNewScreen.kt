@@ -12,6 +12,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
@@ -90,7 +93,13 @@ fun WhatsNewScreen(
                 )
         }
 
-    Box(Modifier.fillMaxSize()) {
+    // The page is a full-screen overlay, so nothing above it has added the inset: without this the
+    // back button sits under the clock.
+    Box(
+        Modifier
+            .fillMaxSize()
+            .statusBarsPadding(),
+    ) {
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = PebbleDim.gutter, end = PebbleDim.gutter, bottom = 120.dp),
@@ -162,13 +171,20 @@ fun WhatsNewScreen(
             }
         }
 
+        // The footer has a floor: a fade into the page, then a solid band under the button, so the
+        // notes scrolling behind it are not read through the button.
         Column(
             Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
+                .background(
+                    Brush.verticalGradient(
+                        listOf(Color.Transparent, pal.bg, pal.bg),
+                    ),
+                )
                 .navigationBarsPadding()
                 .padding(horizontal = PebbleDim.gutter)
-                .padding(bottom = 16.dp),
+                .padding(top = 24.dp, bottom = 16.dp),
         ) {
             PebblePrimaryButton(
                 text = "Got it",
