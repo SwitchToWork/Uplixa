@@ -1,13 +1,31 @@
 VERSION: 1.0.0
-DATE: 2026-12-22
+DATE: 2026-12-23
 STATUS: released
 
-Uplixa
+Uplixa, first release
 
-- The app is Uplixa, not Uplixa M3e: the label, About, Developer, the panel, What's New, Update, the icon labels and the build artifacts.
-- The design language is credited as Pebble in the app's own text; the Notices still name PebbleTube as where it came from.
-- The public version restarts at 1.0.0. The internal version code keeps climbing so builds install over each other.
+Uploading
 
-Before that
+- Twelve free hosts: GoFile, Buzzheavier, FileDitch, send.cm, Pixeldrain, temp.sh, filebin, VikingFile, Wormhole, file.io, tmpfiles and your own server.
+- A share panel over whatever app you shared from: cookie-shaped tiles that spring in, cards whose shape and colour answer their state, and large buttons.
+- Every host in the panel, one tap each, in a row you can reorder by dragging and flip to either end.
+- A finished upload is re-sent when you change its host, because its link belongs to the host that produced it.
 
-- Native Kotlin rewrite of Uplixa 3.6.1: twelve upload hosts, segmented downloads with resume and a speed cap, Wormhole's RFC 8188 encryption, Drive through Android's picker, the share panel, What's New and Update.
+Downloading
+
+- Segmented downloads with per-part resume, a shared speed cap, Wi-Fi only and SHA-256.
+- GoFile, Pixeldrain and tmpfiles links are resolved to the file itself; anything else is fetched directly.
+- A queue that keeps going when the app is closed, with pause and cancel from the notification.
+
+Encryption and Drive
+
+- Wormhole: RFC 8188 AES-128-GCM, encrypted on the device, with the key in the link's fragment so it never reaches the server.
+- Google Drive through Android's own file picker: no sign-in, no token, no client id — the Drive app performs the write with the permission you grant.
+
+The app
+
+- Light, dark and true black, eighteen palettes, six launcher icons, and every surface fading from one room to the next.
+- One-handed pages: Upload, Download and Files keep their one action above the bar, and the navigation steps aside for any panel or page opened over it.
+- Setup pages on first run, with a Developer page that reads the real Telegram channel and the real repository.
+- Changelog in the app, one file per release, and What's New reading the file that shipped with the build.
+- Signed with one key, so a new build installs over the installed app.

@@ -1,8 +1,0 @@
-VERSION: 1.0.3
-DATE: 2026-12-22
-STATUS: released
-
-The bar
-
-- The navigation bar is a solid slab now — card colour, a hairline, a soft shadow. The glass gradient and its translucency are gone.
-- Every component over the tabs registers as an overlay, so the bar steps aside for Settings sections, About, Developer, What's New, Update and Setup — not only for sheets and the panel.
