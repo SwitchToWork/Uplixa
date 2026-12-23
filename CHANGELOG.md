@@ -3,6 +3,13 @@
 Everything that has shipped in Uplixa. The app reads the same notes from
 `app/src/main/assets/changelog/`, under Settings → App → Changelog and About → Changelog.
 
+## 1.0.2 — 2026-12-23
+
+The highlight stays inside the bar.
+
+- The travelling highlight was drawn at the row's full height and read as bigger than the
+  navigation. It is inset by 6dp and rounds to its own height.
+
 ## 1.0.1 — 2026-12-23
 
 A bar that moves.

@@ -128,13 +128,17 @@ fun PebbleNavBar(
                 .drawBehind {
                     // Nothing to draw before the first measurement, and nothing on a bar with no tabs.
                     if (slotPx <= 0f) return@drawBehind
+                    // Inset from the slab: drawn at the row's full height the pill was as tall as the
+                    // bar itself, which read as the highlight overflowing the navigation.
+                    val inset = 6.dp.toPx()
+                    val height = (size.height - inset * 2).coerceAtLeast(1f)
                     val start = leading.value
-                    val end = maxOf(trailing.value, start + size.height)
+                    val end = maxOf(trailing.value, start + height)
                     drawRoundRect(
                         color = pal.soft,
-                        topLeft = Offset(start, 0f),
-                        size = Size(end - start, size.height),
-                        cornerRadius = CornerRadius(size.height / 2f),
+                        topLeft = Offset(start, inset),
+                        size = Size(end - start, height),
+                        cornerRadius = CornerRadius(height / 2f),
                     )
                 },
             verticalAlignment = Alignment.CenterVertically,
