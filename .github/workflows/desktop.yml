@@ -21,15 +21,22 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: gradle/actions/setup-gradle@v4
-      - name: Package the .exe and the .msi
-        run: ./gradlew --no-daemon --stacktrace :desktop:packageExe :desktop:packageMsi
-      - name: Upload the installers
+      - name: Build the application image
+        run: ./gradlew --no-daemon --stacktrace :desktop:createDistributable
+      # Portable, not an installer: the folder holds Uplixa.exe with its own runtime, so the app
+      # starts on a double-click with nothing to install and no admin rights.
+      - name: Zip it as a portable app
+        shell: pwsh
+        run: |
+          $app = "desktop/build/compose/binaries/main/app/Uplixa"
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Compress-Archive -Path $app -DestinationPath "dist/Uplixa-1.0.0-windows-portable.zip" -CompressionLevel Optimal
+          Get-ChildItem dist
+      - name: Upload the portable app
         uses: actions/upload-artifact@v4
         with:
           name: uplixa-windows
-          path: |
-            desktop/build/compose/binaries/main/exe/*.exe
-            desktop/build/compose/binaries/main/msi/*.msi
+          path: dist/Uplixa-1.0.0-windows-portable.zip
           if-no-files-found: error
 
   linux:
