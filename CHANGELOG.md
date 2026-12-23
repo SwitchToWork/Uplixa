@@ -3,6 +3,16 @@
 Everything that has shipped in Uplixa. The app reads the same notes from
 `app/src/main/assets/changelog/`, under Settings → App → Changelog and About → Changelog.
 
+## 1.0.4 — 2026-12-23
+
+Build servers, over SSH.
+
+- A **Build server** page under Settings: host, port, user, password, and the folder the build writes
+  into. It connects over SFTP and lists the zips it finds under `out/target/product`.
+- **Pull & upload** sends a build to the host chosen in Upload; **Send every finished build** watches
+  the folder and uploads a zip whose size has stopped changing.
+- The password lives in the app's private storage on the phone; host keys are accepted on first use.
+
 ## 1.0.3 — 2026-12-23
 
 GoFile downloads work again.

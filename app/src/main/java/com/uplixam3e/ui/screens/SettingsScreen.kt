@@ -149,6 +149,10 @@ fun SettingsScreen(toast: (String, ToastTone) -> Unit) {
                 onDone = { go(Route.Hub, false) },
                 onSkip = { go(Route.Hub, false) },
             )
+            Route.Server -> ServerScreen(
+                onBack = { go(Route.Hub, false) },
+                toast = toast,
+            )
             Route.Changelog -> ChangelogScreen(
                 onBack = { go(Route.Hub, false) },
                 toast = toast,
@@ -180,6 +184,8 @@ private sealed interface Route {
     data object Developer : Route
 
     data object Setup : Route
+
+    data object Server : Route
 
     data object Changelog : Route
 
@@ -292,6 +298,14 @@ private fun SettingsHub(
                             icon = PebbleIcons.RefreshClockwise,
                             chevron = true,
                             onClick = { onOpen(Route.WhatsNew) },
+                        )
+                        PebbleDivider(startInset = PebbleDim.cardPad)
+                        PebbleNavRow(
+                            title = "Build server (SSH)",
+                            subtitle = "Pull a finished ROM build and send it to your host",
+                            icon = PebbleIcons.Computer,
+                            chevron = true,
+                            onClick = { onOpen(Route.Server) },
                         )
                         PebbleDivider(startInset = PebbleDim.cardPad)
                         PebbleNavRow(

@@ -20,8 +20,8 @@ android {
         targetSdk = 36
         // The public version restarts at 1.0.0 with the rebrand. versionCode must keep climbing:
         // Android refuses to install a build whose code is lower than the one already there.
-        versionCode = 34
-        versionName = "1.0.3"
+        versionCode = 35
+        versionName = "1.0.4"
         vectorDrawables {
             useSupportLibrary = true
         }
@@ -93,6 +93,8 @@ dependencies {
     implementation(libs.kotlinx.coroutines.android)
     // Material 3 expressive shapes: the cookie polygons the panels morph between.
     implementation(libs.androidx.graphics.shapes)
+    // SSH and SFTP: pulling a finished build off a Linux box.
+    implementation("com.github.mwiede:jsch:2.28.9")
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

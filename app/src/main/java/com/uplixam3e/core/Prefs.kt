@@ -93,6 +93,59 @@ object Prefs {
             bump()
         }
 
+    /* ------------------------------------------------------- the build server */
+
+    /**
+     * A Linux build server, for people who compile a ROM and want the finished zip on a host.
+     *
+     * The password is kept in the app's private preferences — readable only by this app on an
+     * unrooted phone — because there is nowhere else to keep it: the app has no account and no
+     * server of its own. The screen says so where the field is.
+     */
+    var sshHost: String
+        get() = sp.getString("sshHost", "") ?: ""
+        set(value) {
+            sp.edit().putString("sshHost", value.trim()).apply()
+            bump()
+        }
+
+    var sshPort: Int
+        get() = sp.getInt("sshPort", 22)
+        set(value) {
+            sp.edit().putInt("sshPort", value).apply()
+            bump()
+        }
+
+    var sshUser: String
+        get() = sp.getString("sshUser", "") ?: ""
+        set(value) {
+            sp.edit().putString("sshUser", value.trim()).apply()
+            bump()
+        }
+
+    var sshPassword: String
+        get() = sp.getString("sshPassword", "") ?: ""
+        set(value) {
+            sp.edit().putString("sshPassword", value).apply()
+            bump()
+        }
+
+    /** The folder the build writes into, e.g. `~/android/out/target/product/veux`. */
+    var sshDir: String
+        get() = sp.getString("sshDir", "out/target/product") ?: "out/target/product"
+        set(value) {
+            sp.edit().putString("sshDir", value.trim()).apply()
+            bump()
+        }
+
+    /** Upload a finished build to the chosen host without being asked. */
+    var sshAutoUpload: Boolean
+        get() = sp.getBoolean("sshAutoUpload", true)
+        set(value) {
+            sp.edit().putBoolean("sshAutoUpload", value).apply()
+            bump()
+        }
+
     /** The user's own server, for the "My server" host. */
     var server: String
         get() = sp.getString("server", "") ?: ""
