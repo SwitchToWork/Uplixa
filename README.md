@@ -74,8 +74,16 @@ is Compose, with every transfer engine ported to Kotlin.
 and open it. Android will ask you to allow installs from this source the first time.
 
 **Windows and Linux** — the desktop build is a Compose Multiplatform app in the same design
-language. Install `Uplixa-<version>.msi` on Windows or `uplixa_<version>-1_amd64.deb` on Linux; both
-are built by `.github/workflows/desktop.yml` on every push and attached to each release.
+language. `.github/workflows/desktop.yml` builds every format on each push and attaches them to the
+releases:
+
+| | |
+|---|---|
+| **Windows** | `Uplixa-<version>-windows.exe` — the installer, per-user, no admin prompt. `Uplixa-<version>-windows.msi` for managed installs. |
+| **Linux, any distribution** | `Uplixa-<version>-linux-x86_64.AppImage` — one file, `chmod +x` and run. Built for arm64 too (`aarch64`). |
+| **Linux, no FUSE** | `Uplixa-<version>-linux-x64-portable.tar.gz` — unpack and run `Uplixa/bin/Uplixa`. |
+| **Debian, Ubuntu, Mint** | `Uplixa-<version>-linux-amd64.deb` (`arm64` too) — `sudo apt install ./<file>.deb` |
+| **Fedora, RHEL, openSUSE** | `Uplixa-<version>-linux-x86_64.rpm` (`aarch64` too) — `sudo dnf install ./<file>.rpm` |
 
 Desktop has nine hosts and your own server. Wormhole and Google Drive stay phone-only: Wormhole's
 flow needs the encrypted chunk upload the phone carries, and Drive is written through Android's own
