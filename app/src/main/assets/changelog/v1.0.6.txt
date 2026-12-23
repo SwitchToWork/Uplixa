@@ -1,0 +1,8 @@
+VERSION: 1.0.6
+DATE: 2026-12-23
+STATUS: released
+
+Address and password are enough
+
+- The user name is optional on the Build server page. With it empty the app tries root, ubuntu, user, admin and debian in turn, and keeps the account that answers — so a server that hands over only an address and a password works as it is.
+- A refused login moves on to the next name; a wrong address or port stops there, because that answer is the same for every account.

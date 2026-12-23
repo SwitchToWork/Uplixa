@@ -41,9 +41,15 @@ class SshServer(
 
     val connected: Boolean get() = session?.isConnected == true && channel?.isConnected == true
 
+    /**
+     * Connects, or explains why not.
+     *
+     * A user name is not asked for: a build server is usually handed over as an address and a
+     * password, and which account that password belongs to is the server's business. [defaultUser]
+     * is what the caller falls back to when it has none.
+     */
     fun connect(): String? {
         if (host.isBlank()) return "Set the server's address first."
-        if (user.isBlank()) return "Set the user name first."
         if (password.isEmpty()) return "Set the password first."
         return try {
             val jsch = JSch()

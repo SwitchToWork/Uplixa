@@ -117,13 +117,39 @@ fun ServerScreen(
         busy = true
         status = "Connecting to $host…"
         scope.launch {
-            val made = SshServer(host.trim(), port.toIntOrNull() ?: 22, user.trim(), password)
-            val failure = withContext(Dispatchers.IO) { made.connect() }
+            // No user name given? A server hands over an address and a password, so try the accounts
+            // one of those is almost always for, and remember whichever answers.
+            val candidates =
+                if (user.trim().isEmpty()) {
+                    listOf("root", "ubuntu", "user", "admin", "debian")
+                } else {
+                    listOf(user.trim())
+                }
+            var made: SshServer? = null
+            var failure: String? = null
+            for (candidate in candidates) {
+                val attempt = SshServer(host.trim(), port.toIntOrNull() ?: 22, candidate, password)
+                status = "Connecting as $candidate…"
+                failure = withContext(Dispatchers.IO) { attempt.connect() }
+                if (failure == null) {
+                    made = attempt
+                    user = candidate
+                    Prefs.sshUser = candidate
+                    break
+                }
+                // Only a refused login is worth another name; a bad address or port is the same
+                // answer for every account.
+                val retryable =
+                    failure.contains("refused that user name", true) ||
+                        failure.contains("Auth fail", true)
+                if (!retryable) break
+            }
+            val server = made
             busy = false
-            if (failure == null) {
-                session = made
-                status = "Connected"
-                val listed = withContext(Dispatchers.IO) { made.findBuilds(folder) }
+            if (failure == null && server != null) {
+                session = server
+                status = "Connected as $user"
+                val listed = withContext(Dispatchers.IO) { server.findBuilds(folder) }
                 files = listed
                 status =
                     if (listed.isEmpty()) {
@@ -134,8 +160,8 @@ fun ServerScreen(
                 then()
             } else {
                 session = null
-                status = failure
-                toast(failure, ToastTone.Bad)
+                status = failure ?: "Could not connect."
+                toast(status, ToastTone.Bad)
             }
         }
     }
@@ -308,7 +334,7 @@ fun ServerScreen(
                             PebbleTextField(
                                 value = user,
                                 onValueChange = { user = it },
-                                placeholder = "user name",
+                                placeholder = "user (optional)",
                                 modifier = Modifier.weight(0.65f),
                             )
                         }
@@ -336,9 +362,10 @@ fun ServerScreen(
                         )
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "The password is kept in this app's private storage on this phone and is " +
-                                "sent only to the server you type here. Host keys are accepted on first " +
-                                "use, so a rebuilt server does not lock the app out.",
+                            "Address and password are enough: with the user name left empty the app " +
+                                "tries root, ubuntu, user, admin and debian, and keeps the one that " +
+                                "answers. The password stays in this app's private storage on this " +
+                                "phone and is sent only to the server typed here.",
                             style = PebbleType.caption,
                             color = pal.muted,
                         )
