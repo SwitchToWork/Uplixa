@@ -28,10 +28,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.uplixam3e.BuildConfig
-import com.uplixam3e.core.BuiltInNotes
+import com.uplixam3e.core.ChangelogSection
+import com.uplixam3e.core.ChangelogRelease
+import com.uplixam3e.core.Changelog
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.foundation.layout.navigationBarsPadding
 import com.uplixam3e.core.Prefs
-import com.uplixam3e.core.Release
-import com.uplixam3e.core.Releases
 import com.uplixam3e.ui.pebble.CookieTile
 import com.uplixam3e.ui.pebble.PebbleBadge
 import com.uplixam3e.ui.pebble.OverlayScope
@@ -42,7 +44,6 @@ import com.uplixam3e.ui.pebble.PebblePill
 import com.uplixam3e.ui.pebble.PebblePopIn
 import com.uplixam3e.ui.pebble.PebblePrimaryButton
 import com.uplixam3e.ui.pebble.PebbleRoundButton
-import com.uplixam3e.ui.pebble.PebbleSpinner
 import com.uplixam3e.ui.pebble.ToastTone
 import com.uplixam3e.ui.theme.PebbleType
 import com.uplixam3e.ui.theme.pebble
@@ -61,22 +62,25 @@ fun WhatsNewScreen(
     toast: (String, ToastTone) -> Unit,
 ) {
     val pal = pebble
-    var releases by remember { mutableStateOf(listOf(BuiltInNotes.current)) }
+    val context = LocalContext.current
     // This page is a component over the tabs: the bar steps aside while it is open.
     OverlayScope()
-    var loading by remember { mutableStateOf(true) }
-    var expanded by remember { mutableStateOf(setOf<String>()) }
+    var expanded by remember { mutableStateOf(setOf(BuildConfig.VERSION_NAME)) }
 
     // Opening the page is seeing it: a build should not announce itself twice.
     LaunchedEffect(Unit) { Prefs.lastSeenWhatsNew = BuildConfig.VERSION_NAME }
 
-    LaunchedEffect(Unit) {
-        val fetched = Releases.fetch().getOrDefault(emptyList())
-        // The running build is already here; the rest are history.
-        val older = fetched.filter { it.version != BuildConfig.VERSION_NAME }
-        releases = listOf(BuiltInNotes.current) + older
-        loading = false
-    }
+    // The notes for this build, read from the changelog file that shipped with it. What's New is
+    // one release; the Changelog page is the whole history — both from the same real files.
+    val releases = remember { Changelog.load(context) }
+    val current = releases.firstOrNull { it.version == BuildConfig.VERSION_NAME }
+    val notes =
+        current ?: ChangelogRelease(
+            version = BuildConfig.VERSION_NAME,
+            date = "",
+            preRelease = false,
+            sections = listOf(ChangelogSection(title = "This build", items = listOf("Notes for this build were not bundled."))),
+        )
 
     Box(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -129,33 +133,22 @@ fun WhatsNewScreen(
                 }
             }
 
-            items(releases, key = { it.tag }) { release ->
-                val index = releases.indexOf(release)
-                val open = expanded.contains(release.tag)
-                PebblePopIn(index = index) {
+            item {
+                val open = expanded.contains(notes.version)
+                PebblePopIn(index = 0) {
                     Column(Modifier.padding(bottom = 12.dp)) {
-                        ReleaseCard(
-                            release = release,
-                            current = release.tag == "v${BuildConfig.VERSION_NAME}",
+                        NotesCard(
+                            notes = notes,
                             expanded = open,
                             onToggle = {
-                                expanded = if (open) expanded - release.tag else expanded + release.tag
+                                expanded =
+                                    if (open) {
+                                        expanded - notes.version
+                                    } else {
+                                        expanded + notes.version
+                                    }
                             },
                         )
-                    }
-                }
-            }
-
-            if (loading) {
-                item {
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = 20.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        PebbleSpinner(size = 20.dp)
-                        Spacer(Modifier.width(10.dp))
-                        Text("Reading the releases…", style = PebbleType.body, color = pal.muted)
                     }
                 }
             }
@@ -165,15 +158,15 @@ fun WhatsNewScreen(
             Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .padding(bottom = PebbleDim.navClearance)
-                .padding(horizontal = PebbleDim.gutter),
+                .navigationBarsPadding()
+                .padding(horizontal = PebbleDim.gutter)
+                .padding(bottom = 16.dp),
         ) {
             PebblePrimaryButton(
                 text = "Got it",
                 icon = PebbleIcons.Check,
                 onClick = {
                     Prefs.lastSeenWhatsNew = BuildConfig.VERSION_NAME
-                    toast("Notes marked as read", ToastTone.Ok)
                     onDone()
                 },
             )
@@ -181,18 +174,16 @@ fun WhatsNewScreen(
     }
 }
 
-/** One release: its tag, when it went out, and its notes, collapsed to a readable height. */
+/** This build's notes, from the changelog file that shipped with it. */
 @Composable
-private fun ReleaseCard(
-    release: Release,
-    current: Boolean,
+private fun NotesCard(
+    notes: ChangelogRelease,
     expanded: Boolean,
     onToggle: () -> Unit,
 ) {
     val pal = pebble
-    val lines = release.notes.lines().filter { it.isNotBlank() }
-    val visible = if (expanded) lines else lines.take(6)
-    val hidden = lines.size > visible.size
+    val sections = if (expanded) notes.sections else notes.sections.take(2)
+    val hidden = notes.sections.size > sections.size
 
     PebbleCard {
         Column(
@@ -201,42 +192,33 @@ private fun ReleaseCard(
                 .padding(horizontal = PebbleDim.cardPad, vertical = 16.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    release.version.ifEmpty { release.tag },
-                    style = PebbleType.row,
-                    color = pal.ink,
-                    maxLines = 1,
-                )
+                Text(notes.version, style = PebbleType.row, color = pal.ink, maxLines = 1)
                 Spacer(Modifier.width(8.dp))
-                if (current) PebbleBadge("Installed")
+                PebbleBadge("Installed")
                 Spacer(Modifier.weight(1f))
-                if (release.published.isNotEmpty()) {
-                    Text(release.published, style = PebbleType.caption, color = pal.muted)
+                if (notes.date.isNotEmpty()) {
+                    Text(notes.date, style = PebbleType.caption, color = pal.muted)
                 }
             }
-            if (release.title.isNotEmpty() && release.title != release.version) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    release.title,
-                    style = PebbleType.body,
-                    color = pal.muted,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            Spacer(Modifier.height(10.dp))
-            visible.forEach { line ->
-                Text(
-                    text = line.trim(),
-                    style = PebbleType.body,
-                    color = pal.ink,
-                    modifier = Modifier.padding(vertical = 2.dp),
-                )
+            sections.forEach { section ->
+                Spacer(Modifier.height(10.dp))
+                if (section.title.isNotEmpty()) {
+                    Text(section.title, style = PebbleType.label, color = pal.accentDeep)
+                    Spacer(Modifier.height(4.dp))
+                }
+                section.items.forEach { item ->
+                    Text(
+                        "· $item",
+                        style = PebbleType.body,
+                        color = pal.ink,
+                        modifier = Modifier.padding(vertical = 2.dp),
+                    )
+                }
             }
             if (hidden || expanded) {
                 Spacer(Modifier.height(10.dp))
                 PebblePill(
-                    text = if (expanded) "Show less" else "Show all ${lines.size} changes",
+                    text = if (expanded) "Show less" else "Show all ${notes.changeCount} changes",
                     onClick = onToggle,
                     icon = if (expanded) PebbleIcons.ArrowUpward else PebbleIcons.ArrowDownward,
                 )
