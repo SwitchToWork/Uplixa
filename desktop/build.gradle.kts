@@ -41,6 +41,8 @@ compose.desktop {
             )
             packageName = "Uplixa"
             packageVersion = "1.0.0"
+            // Every module the runtime could ask for, so an install is never short of one.
+            includeAllModules = true
             description = "Upload to nine free hosts, download straight from a link."
             vendor = "SwitchToWork"
             copyright = "© 2026 MockUpToAlive · GPL-3.0"
@@ -56,6 +58,9 @@ compose.desktop {
                 iconFile.set(project.file("icons/icon.ico"))
                 menuGroup = "Uplixa"
                 shortcut = true
+                // Per-user, into %LOCALAPPDATA%: an installer that never asks Windows for
+                // elevation cannot fail with 2503, which is Windows Installer being denied a
+                // privileged write.
                 // Stable id, so an install over an older one replaces it instead of adding a second.
                 upgradeUuid = "6F1C2B54-2B4E-4A1E-9E5B-7A0E9C3D4F21"
                 // Offered when someone runs the .exe: per-user install, no admin prompt.

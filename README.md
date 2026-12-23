@@ -79,7 +79,8 @@ releases:
 
 | | |
 |---|---|
-| **Windows** | `Uplixa-<version>-windows-portable.zip` — unpack it anywhere and run `Uplixa\Uplixa.exe`. Its own runtime is inside the folder, so there is nothing to install and no admin rights needed. |
+| **Windows, portable** | `Uplixa-<version>-windows-portable.zip` — unpack it anywhere and run `Uplixa\Uplixa.exe`. Its own runtime is inside the folder: nothing to install, no admin rights. |
+| **Windows, installer** | `Uplixa-<version>-windows.exe` or `.msi` — installs per-user into `%LOCALAPPDATA%\Uplixa`, so Windows never asks for elevation. If it reports **2503**, Windows Installer is being denied a write: run it from a local folder (not OneDrive or a network path), or just use the portable zip. |
 | **Linux, any distribution** | `Uplixa-<version>-linux-x86_64.AppImage` — one file, `chmod +x` and run. Built for arm64 too (`aarch64`). |
 | **Linux, no FUSE** | `Uplixa-<version>-linux-x64-portable.tar.gz` — unpack and run `Uplixa/bin/Uplixa`. |
 | **Debian, Ubuntu, Mint** | `Uplixa-<version>-linux-amd64.deb` (`arm64` too) — `sudo apt install ./<file>.deb` |
