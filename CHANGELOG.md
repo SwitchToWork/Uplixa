@@ -3,6 +3,15 @@
 Everything that has shipped. The app carries the same notes in `app/src/main/assets/changelog/`,
 one file per release, under **Settings → App → Changelog** (and **About → Changelog**).
 
+## 1.0.9 — 2026-12-23
+
+The host row moves, the notes are real, the tab change is calm.
+
+- The panel's host row commits a drag on release, against the order on screen.
+- What's New reads the changelog file that shipped with the build.
+- The Got it button sits at the foot of the page, and no longer toasts.
+- A tab change is a fade-through, not a cross-fade.
+
 ## 1.0.8 — 2026-12-23
 
 Two buttons, one line.

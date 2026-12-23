@@ -84,32 +84,3 @@ object Releases {
         }
     }
 }
-
-/**
- * The notes for the build in the user's hand, always available.
- *
- * GitHub needs a network; the What's New page must not be empty on a plane, and the release that is
- * running is the one the page is really about.
- */
-object BuiltInNotes {
-    val current: Release =
-        Release(
-            tag = "v${BuildConfig.VERSION_NAME}",
-            title = "Uplixa ${BuildConfig.VERSION_NAME}",
-            published = "",
-            pageUrl = Developer.GITHUB + "/releases",
-            apkUrl = null,
-            notes =
-                """
-                · The share panel, in Material 3's expressive register: cookie-shaped tiles that
-                  spring in, cards whose shape and colour answer their state, and large buttons.
-                · Every host in the panel, in a scrolling row you can flip to either end.
-                · One-handed pages: Upload, Download and Files keep their one action above the bar.
-                · The About page reads each Telegram room's real title, picture and member count,
-                  and shows the creator's portrait.
-                · Back is navigation first: from any tab it returns to Upload; inside Settings it
-                  goes up one page.
-                · Light, dark and true black, eighteen palettes, and system bars that follow them.
-                """.trimIndent(),
-        )
-}
