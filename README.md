@@ -70,8 +70,16 @@ is Compose, with every transfer engine ported to Kotlin.
 
 ## Install
 
-Download the APK from the [releases page](https://github.com/SwitchToWork/Uplixa/releases) and open
-it. Android will ask you to allow installs from this source the first time.
+**Android** — download the APK from the [releases page](https://github.com/SwitchToWork/Uplixa/releases)
+and open it. Android will ask you to allow installs from this source the first time.
+
+**Windows and Linux** — the desktop build is a Compose Multiplatform app in the same design
+language. Install `Uplixa-<version>.msi` on Windows or `uplixa_<version>-1_amd64.deb` on Linux; both
+are built by `.github/workflows/desktop.yml` on every push and attached to each release.
+
+Desktop has nine hosts and your own server. Wormhole and Google Drive stay phone-only: Wormhole's
+flow needs the encrypted chunk upload the phone carries, and Drive is written through Android's own
+file picker.
 
 Every release is signed with the same key, so a new version **installs over the old one** — no
 uninstalling, no lost queue or settings. The one exception is the first build after a change of
