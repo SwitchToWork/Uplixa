@@ -10,51 +10,61 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build:
-    name: ${{ matrix.os }}
+  windows:
+    name: Windows (x64)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Package the .exe and the .msi
+        run: ./gradlew --no-daemon --stacktrace :desktop:packageExe :desktop:packageMsi
+      - name: Upload the installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: uplixa-windows
+          path: |
+            desktop/build/compose/binaries/main/exe/*.exe
+            desktop/build/compose/binaries/main/msi/*.msi
+          if-no-files-found: error
+
+  linux:
+    name: Linux ${{ matrix.arch }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 40
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
-            task: packageDeb
-            artifact: uplixa-linux
-            path: desktop/build/compose/binaries/main/deb/*.deb
-          - os: windows-latest
-            task: packageMsi
-            artifact: uplixa-windows
-            path: desktop/build/compose/binaries/main/msi/*.msi
-
+            arch: x64
+            artifact: uplixa-linux-x64
+          - os: ubuntu-24.04-arm
+            arch: arm64
+            artifact: uplixa-linux-arm64
     steps:
-      - name: Check out
-        uses: actions/checkout@v4
-
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
-
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-
-      - name: Package
-        run: ./gradlew --no-daemon --stacktrace :desktop:${{ matrix.task }}
-
-      - name: Upload the installer
-        if: success()
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Install the packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y rpm libfuse2 || sudo apt-get install -y rpm
+      - name: Package the .deb, the .rpm and the AppImage
+        run: ./gradlew --no-daemon --stacktrace :desktop:packageDeb :desktop:packageRpm :desktop:packageAppImage
+      - name: Upload the packages
         uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}
-          path: ${{ matrix.path }}
+          path: |
+            desktop/build/compose/binaries/main/deb/*.deb
+            desktop/build/compose/binaries/main/rpm/*.rpm
+            desktop/build/compose/binaries/main/appimage/*.AppImage
           if-no-files-found: error
-
-      - name: Upload the reports
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.artifact }}-reports
-          path: desktop/build/reports/**
-          if-no-files-found: ignore
