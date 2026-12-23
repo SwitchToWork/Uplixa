@@ -79,7 +79,7 @@ releases:
 
 | | |
 |---|---|
-| **Windows** | `Uplixa-<version>-windows.exe` — the installer, per-user, no admin prompt. `Uplixa-<version>-windows.msi` for managed installs. |
+| **Windows** | `Uplixa-<version>-windows-portable.zip` — unpack it anywhere and run `Uplixa\Uplixa.exe`. Its own runtime is inside the folder, so there is nothing to install and no admin rights needed. |
 | **Linux, any distribution** | `Uplixa-<version>-linux-x86_64.AppImage` — one file, `chmod +x` and run. Built for arm64 too (`aarch64`). |
 | **Linux, no FUSE** | `Uplixa-<version>-linux-x64-portable.tar.gz` — unpack and run `Uplixa/bin/Uplixa`. |
 | **Debian, Ubuntu, Mint** | `Uplixa-<version>-linux-amd64.deb` (`arm64` too) — `sudo apt install ./<file>.deb` |
