@@ -311,7 +311,7 @@ private fun HostStrip(
             modifier = Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            itemsIndexed(hosts, key = { _, host -> host.id }) { index, host ->
+            itemsIndexed(hosts, key = { _, host -> host.id }) { _, host ->
                 val on = host.id == selected
                 var dragX by remember(host.id) { mutableFloatStateOf(0f) }
                 var dragging by remember(host.id) { mutableStateOf(false) }
@@ -337,11 +337,15 @@ private fun HostStrip(
                             .clip(RoundedCornerShape(PebbleDim.pill))
                             .background(if (on) pal.accent else pal.chip)
                             .clickable { onPick(host) }
-                            // Long-press, then drag: the row rearranges under the finger.
-                            .pointerInput(host.id, hosts) {
+                            // Long-press and drag. The chip follows the finger and the move is
+                            // committed once, on release: mutating the list mid-gesture restarted
+                            // this gesture (the list was a key) and the chip snapped back, which is
+                            // why the order never changed.
+                            .pointerInput(host.id) {
                                 detectDragGesturesAfterLongPress(
                                     onDragStart = { dragging = true },
                                     onDragEnd = {
+                                        commitMove(host.id, dragX, swapDistance)
                                         dragging = false
                                         dragX = 0f
                                     },
@@ -352,13 +356,6 @@ private fun HostStrip(
                                     onDrag = { change, amount ->
                                         change.consume()
                                         dragX += amount.x
-                                        if (dragX > swapDistance && index < hosts.lastIndex) {
-                                            Providers.moveHost(index, index + 1)
-                                            dragX -= swapDistance
-                                        } else if (dragX < -swapDistance && index > 0) {
-                                            Providers.moveHost(index, index - 1)
-                                            dragX += swapDistance
-                                        }
                                     },
                                 )
                             }
@@ -387,6 +384,26 @@ private fun HostStrip(
             iconSize = 20.dp,
         )
     }
+}
+
+/**
+ * Applies a finished drag: how many slots the chip travelled, and where it lands.
+ *
+ * The list is re-read at commit time rather than trusted from the composition that started the
+ * drag, so a move is always computed against the order that is actually on screen.
+ */
+private fun commitMove(
+    hostId: String,
+    travelled: Float,
+    slotWidth: Float,
+) {
+    if (kotlin.math.abs(travelled) < slotWidth * 0.6f) return
+    val hosts = Providers.ordered()
+    val from = hosts.indexOfFirst { it.id == hostId }
+    if (from < 0) return
+    val slots = (travelled / slotWidth).roundToInt()
+    val to = (from + slots).coerceIn(0, hosts.lastIndex)
+    if (to != from) Providers.moveHost(from, to)
 }
 
 /**

@@ -1,0 +1,8 @@
+VERSION: 1.1.0
+DATE: 2026-12-23
+STATUS: released
+
+Rounded at both ends, and a reorder that sticks
+
+- Every header is a rounded card now, and every footer with it: the title sits on a surface instead of against the window edge, and the action bars at the foot of Upload, Download, Files and Setup are cards too.
+- The panel's host row reorders properly. The move is committed once, on release, against the order on screen — mutating the list mid-drag restarted the gesture, which is why a chip moved and then snapped back.

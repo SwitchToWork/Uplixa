@@ -131,11 +131,17 @@ fun PebbleTopBar(
     onBack: (() -> Unit)? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
+    // The header is a card, not a line of text against the window edge: every page then starts with
+    // a rounded surface, and the title has a body around it.
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
-                .padding(start = PebbleDim.gutter, end = PebbleDim.gutter, top = 10.dp, bottom = 16.dp),
+                .padding(horizontal = PebbleDim.gutter, vertical = 8.dp)
+                .clip(RoundedCornerShape(PebbleDim.panel + 4.dp))
+                .background(pebble.card)
+                .border(1.dp, pebble.hair, RoundedCornerShape(PebbleDim.panel + 4.dp))
+                .padding(start = if (onBack != null) 8.dp else 16.dp, end = 10.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) {

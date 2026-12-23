@@ -3,6 +3,14 @@
 Everything that has shipped. The app carries the same notes in `app/src/main/assets/changelog/`,
 one file per release, under **Settings → App → Changelog** (and **About → Changelog**).
 
+## 1.1.0 — 2026-12-23
+
+Rounded at both ends, and a reorder that sticks.
+
+- Every header and every footer is a rounded card.
+- The panel's host row reorders on release, against the order on screen, instead of mutating the
+  list mid-gesture and snapping back.
+
 ## 1.0.9 — 2026-12-23
 
 Labels that fit.

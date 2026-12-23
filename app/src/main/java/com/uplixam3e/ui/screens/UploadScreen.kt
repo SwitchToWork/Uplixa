@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.animation.animateContentSize
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.graphics.Color
@@ -210,19 +211,17 @@ fun UploadScreen(toast: (String, ToastTone) -> Unit) {
         Modifier
             .align(Alignment.BottomCenter)
             .fillMaxWidth()
+            .padding(horizontal = PebbleDim.gutter)
             .padding(bottom = PebbleDim.navClearance),
     ) {
-        Box(
+        Column(
             Modifier
                 .fillMaxWidth()
-                .height(28.dp)
-                .background(
-                    Brush.verticalGradient(
-                        listOf(Color.Transparent, pebble.bg),
-                    ),
-                ),
-        )
-        Column(Modifier.background(pebble.bg).padding(horizontal = PebbleDim.gutter)) {
+                .clip(RoundedCornerShape(PebbleDim.panel + 4.dp))
+                .background(pebble.card)
+                .border(1.dp, pebble.hair, RoundedCornerShape(PebbleDim.panel + 4.dp))
+                .padding(horizontal = 12.dp, vertical = 12.dp),
+        ) {
             Text(
                 text = when {
                     host.mode == com.uplixam3e.net.HostMode.GDRIVE ->
