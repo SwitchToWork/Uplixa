@@ -3,6 +3,13 @@
 Everything that has shipped in Uplixa. The app reads the same notes from
 `app/src/main/assets/changelog/`, under Settings → App → Changelog and About → Changelog.
 
+## 1.0.5 — 2026-12-23
+
+Paste the server line.
+
+- The Build server page reads `ssh user@host -p5156` and fills the address, port and user — and the
+  same for an `ssh://` URL, a bare `host:port`, or a block with `Username:` and `Password:` lines.
+
 ## 1.0.4 — 2026-12-23
 
 Build servers, over SSH.

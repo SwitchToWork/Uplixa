@@ -35,6 +35,7 @@ import com.uplixam3e.core.Prefs
 import com.uplixam3e.net.Providers
 import com.uplixam3e.net.RemoteFile
 import com.uplixam3e.net.SendIo
+import com.uplixam3e.net.SshParser
 import com.uplixam3e.net.SshServer
 import com.uplixam3e.net.Uploader
 import com.uplixam3e.ui.pebble.OverlayScope
@@ -99,6 +100,7 @@ fun ServerScreen(
     var progress by remember { mutableStateOf(0f) }
     var progressText by remember { mutableStateOf("") }
     var lastLink by remember { mutableStateOf("") }
+    var pasted by remember { mutableStateOf("") }
 
     OverlayScope()
 
@@ -249,6 +251,44 @@ fun ServerScreen(
             Column(Modifier.padding(horizontal = PebbleDim.gutter)) {
                 PebbleCard {
                     Column(Modifier.padding(PebbleDim.cardPad)) {
+                        Text("Paste the server details", style = PebbleType.eyebrow, color = pal.muted)
+                        Spacer(Modifier.height(8.dp))
+                        // Servers hand out a line, not a form — "ssh user@host -p5156", or the
+                        // three lines with the password. Either fills the fields below.
+                        PebbleTextField(
+                            value = pasted,
+                            onValueChange = { pasted = it },
+                            placeholder = "ssh user@host -p5156",
+                            singleLine = false,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            PebblePill(
+                                text = "Use it",
+                                onClick = {
+                                    val found = SshParser.parse(pasted)
+                                    if (found.isEmpty) {
+                                        toast("Nothing in that looked like a server", ToastTone.Bad)
+                                    } else {
+                                        if (found.user.isNotEmpty()) user = found.user
+                                        if (found.host.isNotEmpty()) host = found.host
+                                        port = found.port.toString()
+                                        if (found.password.isNotEmpty()) password = found.password
+                                        status =
+                                            "Read ${found.user.ifEmpty { "?" }}@${found.host.ifEmpty { "?" }}:" +
+                                                "${found.port}"
+                                        saveSettings()
+                                    }
+                                },
+                                selected = true,
+                                icon = PebbleIcons.ContentPaste,
+                            )
+                            if (pasted.isNotEmpty()) {
+                                PebblePill("Clear", onClick = { pasted = "" })
+                            }
+                        }
+
+                        Spacer(Modifier.height(16.dp))
                         Text("Server", style = PebbleType.eyebrow, color = pal.muted)
                         Spacer(Modifier.height(8.dp))
                         PebbleTextField(
