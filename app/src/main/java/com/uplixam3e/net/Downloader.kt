@@ -1,6 +1,7 @@
 package com.uplixam3e.net
 
 import com.uplixam3e.core.Fmt
+import com.uplixam3e.core.Errors
 import com.uplixam3e.core.Logs
 import org.json.JSONObject
 import java.security.MessageDigest
@@ -141,10 +142,10 @@ object Downloader {
                         data = json.optJSONObject("data")
                         usedToken = accountToken
                     } else {
-                        lastError = Logs.snippet(reply.body, 120)
+                        lastError = Errors.plainMessage(reply.body).ifEmpty { "that link did not resolve" }
                     }
                 } else {
-                    lastError = "HTTP ${reply.code} ${Logs.snippet(reply.body, 120)}"
+                    lastError = Errors.http("GoFile", reply.code, reply.body)
                 }
             }
             if (data == null) {

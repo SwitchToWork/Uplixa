@@ -86,7 +86,9 @@ fun DownloadScreen(
     }
 
     val running = tasks.filter { it.status == DownloadStatus.RUNNING || it.status == DownloadStatus.QUEUED }
-    val finished = tasks.filter { it.finished }
+    // "Finished" means saved. A failed transfer is over, but calling it finished reads as success.
+    val finished = tasks.filter { it.status == DownloadStatus.DONE }
+    val failed = tasks.filter { it.status == DownloadStatus.ERROR }
     val speed = tasks.sumOf { if (it.status == DownloadStatus.RUNNING) it.speed else 0L }
 
     Box(Modifier.fillMaxSize()) {
@@ -98,7 +100,10 @@ fun DownloadScreen(
             PebbleTopBar(
                 eyebrow = when {
                     running.isNotEmpty() -> "${running.size} moving · ${Fmt.speed(speed)}"
+                    finished.isNotEmpty() && failed.isNotEmpty() ->
+                        "${finished.size} finished · ${failed.size} failed"
                     finished.isNotEmpty() -> "${finished.size} finished"
+                    failed.isNotEmpty() -> "${failed.size} failed"
                     else -> "Paste any file link"
                 },
                 title = "Download",

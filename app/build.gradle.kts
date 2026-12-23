@@ -20,7 +20,7 @@ android {
         targetSdk = 36
         // The public version restarts at 1.0.0 with the rebrand. versionCode must keep climbing:
         // Android refuses to install a build whose code is lower than the one already there.
-        versionCode = 30
+        versionCode = 31
         versionName = "1.0.0"
         vectorDrawables {
             useSupportLibrary = true

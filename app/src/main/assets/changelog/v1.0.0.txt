@@ -33,4 +33,6 @@ The app
 - Setup pages on first run, with a Developer page that reads the real Telegram channel and the real repository.
 - Changelog in the app, one file per release, and What's New reading the file that shipped with the build.
 - What's New clears the status bar, and its Got it button sits on a solid footer instead of over the notes.
+- A host's failure is one sentence now — "GoFile is limiting this network (429). Wait a minute, or send it to another host." — instead of the JSON it replied with.
+- The Download header counts what was saved: a failed transfer is listed as failed, not as finished.
 - Signed with one key, so a new build installs over the installed app.

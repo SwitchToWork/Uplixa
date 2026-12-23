@@ -2,6 +2,7 @@ package com.uplixam3e.net
 
 import android.content.Context
 import android.net.Uri
+import com.uplixam3e.core.Errors
 import com.uplixam3e.core.Logs
 import org.json.JSONArray
 import org.json.JSONObject
@@ -107,10 +108,10 @@ object Uploader {
                 return if (page.isNotEmpty()) {
                     Result(true, page)
                 } else {
-                    Result(false, error = "GoFile: uploaded, but the reply had no link (${Logs.snippet(reply.body)})")
+                    Result(false, error = "GoFile accepted the file but sent no link back. Try again.")
                 }
             }
-            last = "HTTP ${reply.code} ${Logs.snippet(reply.body)}"
+            last = Errors.http("GoFile", reply.code, reply.body)
         }
         return Result(false, error = "GoFile: $last")
     }
@@ -163,7 +164,7 @@ object Uploader {
             if (reply.code == 401 || reply.code == 403) {
                 "Pixeldrain rejected the key (HTTP ${reply.code}). Check the API key in Settings."
             } else {
-                "Pixeldrain: HTTP ${reply.code} ${Logs.snippet(reply.body)}"
+                Errors.http("Pixeldrain", reply.code, reply.body)
             }
         return Result(false, error = hint)
     }
