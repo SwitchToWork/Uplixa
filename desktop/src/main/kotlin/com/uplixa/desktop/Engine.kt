@@ -159,7 +159,7 @@ object Uploader {
         if (token.isBlank()) return Outcome(false, error = "Pixeldrain needs an API key — set it in Settings.")
         val url = "https://pixeldrain.com/api/file/" + enc(file.name)
         val auth = "Basic " + Base64.getEncoder().encodeToString(":$token".toByteArray())
-        val reply = rawPut(file, url, auth, send, null)
+        val reply = rawPutReply(file, url, auth, send, null)
         if (!reply.ok) return Outcome(false, error = "Pixeldrain answered HTTP ${reply.code}")
         val id = Regex("\"id\"\\s*:\\s*\"([^\"]+)\"").find(reply.body)?.groupValues?.get(1)
         return if (id.isNullOrEmpty()) {
@@ -198,8 +198,12 @@ object Uploader {
         return Outcome(true, endpoint)
     }
 
+    /** The reply itself, for a host whose body carries the id rather than a link. */
+    private fun rawPutReply(file: File, endpoint: String, auth: String?, send: Send, contentType: String?): Reply =
+        rawBody(file, endpoint, "PUT", auth, send, contentType)
+
     private fun rawPut(file: File, endpoint: String, auth: String?, send: Send, contentType: String?): Outcome {
-        val reply = rawBody(file, endpoint, "PUT", auth, send, contentType)
+        val reply = rawPutReply(file, endpoint, auth, send, contentType)
         if (!reply.ok) return Outcome(false, error = "HTTP ${reply.code}")
         val url = firstUrl(reply.body)
         return Outcome(true, url.ifEmpty { endpoint })
