@@ -97,8 +97,8 @@ fun PebbleNavBar(
                 // A flat slab: no glass, no blur, no shadow. The hairline is what separates it from
                 // the page — a shadow over a dark room only reads as a smudge around the bar.
                 .clip(RoundedCornerShape(PebbleDim.pill))
-                .background(pal.card)
-                .border(1.dp, pal.hair, RoundedCornerShape(PebbleDim.pill))
+                .background(com.itos.coui.theme.CouiTheme.colorScheme.container)
+                .border(1.dp, com.itos.coui.theme.CouiTheme.colorScheme.outlineVariant, RoundedCornerShape(PebbleDim.pill))
                 .padding(horizontal = 6.dp),
     ) {
         val slot = maxWidth / tabs.size.coerceAtLeast(1)
@@ -135,7 +135,7 @@ fun PebbleNavBar(
                     val start = leading.value
                     val end = maxOf(trailing.value, start + height)
                     drawRoundRect(
-                        color = pal.soft,
+                        color = com.itos.coui.theme.CouiTheme.colorScheme.accent.copy(alpha = 0.18f),
                         topLeft = Offset(start, inset),
                         size = Size(end - start, height),
                         cornerRadius = CornerRadius(height / 2f),
@@ -165,7 +165,7 @@ private fun RowScope.PebbleNavItem(
     val interaction = remember { MutableInteractionSource() }
     val motion = MaterialTheme.motionScheme
     val tint by animateColorAsState(
-        targetValue = if (selected) pal.accentDeep else pal.muted,
+        targetValue = if (selected) com.itos.coui.theme.CouiTheme.colorScheme.accent else pal.muted,
         animationSpec = motion.fastEffectsSpec(),
         label = "navTint",
     )

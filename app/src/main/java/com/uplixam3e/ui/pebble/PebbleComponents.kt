@@ -107,10 +107,10 @@ fun PebblePage(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val pal = pebble
-    // A theme change is a change of room, so the walls fade rather than flip.
-    val top by animateColorAsState(pal.bgTop, tween(360), label = "pageTop")
-    val bottom by animateColorAsState(pal.bg, tween(360), label = "pageBg")
+    // COUI's background, which the room's palette fills: a soft wash from the surface to the page.
+    val coui = com.itos.coui.theme.CouiTheme.colorScheme
+    val top by animateColorAsState(coui.surface, tween(360), label = "pageTop")
+    val bottom by animateColorAsState(coui.background, tween(360), label = "pageBg")
     val wash = remember(top, bottom) { Brush.verticalGradient(listOf(top, bottom, bottom)) }
     Box(
         modifier =
@@ -211,8 +211,8 @@ fun PebbleRoundButton(
 @Composable
 fun PebbleCard(
     modifier: Modifier = Modifier,
-    radius: Dp = PebbleDim.card,
-    color: Color = pebble.card,
+    radius: Dp = PebbleDim.card + 4.dp,
+    color: Color = com.itos.coui.theme.CouiTheme.colorScheme.card,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val fill by animateColorAsState(color, tween(360), label = "cardFill")
@@ -669,7 +669,8 @@ fun PebbleTextField(
             modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(PebbleDim.pill))
-                .background(pal.chip)
+                // COUI's container, one step above the page, and its own text roles.
+                .background(com.itos.coui.theme.CouiTheme.colorScheme.container)
                 .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -679,14 +680,28 @@ fun PebbleTextField(
         }
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) {
-                Text(placeholder, style = PebbleType.body, color = pal.muted, maxLines = 1)
+                Text(
+                    placeholder,
+                    style = PebbleType.body,
+                    color = com.itos.coui.theme.CouiTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
             }
             BasicTextField(
                 value = value,
                 onValueChange = onValueChange,
                 singleLine = singleLine,
-                textStyle = PebbleType.body.copy(color = pal.ink),
-                cursorBrush = Brush.verticalGradient(listOf(pal.accent, pal.accent)),
+                textStyle =
+                    PebbleType.body.copy(
+                        color = com.itos.coui.theme.CouiTheme.colorScheme.onSurface,
+                    ),
+                cursorBrush =
+                    Brush.verticalGradient(
+                        listOf(
+                            com.itos.coui.theme.CouiTheme.colorScheme.accent,
+                            com.itos.coui.theme.CouiTheme.colorScheme.accent,
+                        ),
+                    ),
                 keyboardOptions =
                     KeyboardOptions(
                         keyboardType = keyboardType,
