@@ -101,6 +101,8 @@ fun PebbleNavBar(
                 .border(1.dp, com.itos.coui.theme.CouiTheme.colorScheme.outlineVariant, RoundedCornerShape(PebbleDim.pill))
                 .padding(horizontal = 6.dp),
     ) {
+        // Read outside the draw block: a @Composable cannot be called from inside drawBehind.
+        val highlight = com.itos.coui.theme.CouiTheme.colorScheme.accent.copy(alpha = 0.18f)
         val slot = maxWidth / tabs.size.coerceAtLeast(1)
         val slotPx = with(LocalDensity.current) { slot.toPx() }
         val rest = slotPx * selected
@@ -135,7 +137,7 @@ fun PebbleNavBar(
                     val start = leading.value
                     val end = maxOf(trailing.value, start + height)
                     drawRoundRect(
-                        color = com.itos.coui.theme.CouiTheme.colorScheme.accent.copy(alpha = 0.18f),
+                        color = highlight,
                         topLeft = Offset(start, inset),
                         size = Size(end - start, height),
                         cornerRadius = CornerRadius(height / 2f),
