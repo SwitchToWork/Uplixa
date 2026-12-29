@@ -112,8 +112,9 @@ fun PebbleSheet(
                         )
                     }
                     .heightIn(max = maxHeight * 0.92f)
-                    .clip(RoundedCornerShape(topStart = PebbleDim.card, topEnd = PebbleDim.card))
-                    .background(pal.card)
+                    .clip(RoundedCornerShape(topStart = PebbleDim.card + 6.dp, topEnd = PebbleDim.card + 6.dp))
+                    // COUI's container colour: the sheet is the same surface as every COUI card.
+                    .background(com.itos.coui.theme.CouiTheme.colorScheme.container)
                     .padding(bottom = 10.dp),
         ) {
             Box(

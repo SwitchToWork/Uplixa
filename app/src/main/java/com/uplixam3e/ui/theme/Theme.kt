@@ -311,11 +311,30 @@ fun UplixaTheme(
     val typography = pebbleTypography()
     val shapes = pebbleShapes()
 
+    // COUI's roles, filled from the room: the accent it draws, the surface it sits on, the hairline
+    // it outlines with. Every COUI control then wears the app's own palette instead of its default.
+    val couiScheme =
+        remember(pal) {
+            com.itos.coui.theme.CouiColorScheme(
+                accent = pal.accent,
+                onAccent = pal.onAccent,
+                surface = pal.bg,
+                container = pal.card,
+                onSurface = pal.ink,
+                onSurfaceVariant = pal.muted,
+                outlineVariant = pal.hair,
+                accentOnSurface = pal.accentDeep,
+                background = pal.bg,
+                card = pal.card,
+                controlAccentOverride = pal.accent,
+            )
+        }
+
     SystemBars(pal, paintWindowBackground)
 
     CompositionLocalProvider(LocalPebblePal provides pal) {
       // COUI follows the same light/dark decision as the rest of the app.
-      com.itos.coui.theme.CouiTheme(darkTheme = dark) {
+      com.itos.coui.theme.CouiTheme(darkTheme = dark, colorScheme = couiScheme) {
         MaterialTheme(
             colorScheme = scheme,
             typography = typography,
