@@ -314,6 +314,8 @@ fun UplixaTheme(
     SystemBars(pal, paintWindowBackground)
 
     CompositionLocalProvider(LocalPebblePal provides pal) {
+      // COUI follows the same light/dark decision as the rest of the app.
+      com.itos.coui.theme.CouiTheme(darkTheme = dark) {
         MaterialTheme(
             colorScheme = scheme,
             typography = typography,
@@ -323,5 +325,6 @@ fun UplixaTheme(
             motionScheme = MotionScheme.expressive(),
             content = content,
         )
+      }
     }
 }

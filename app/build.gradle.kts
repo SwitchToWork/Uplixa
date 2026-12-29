@@ -16,7 +16,8 @@ android {
 
     defaultConfig {
         applicationId = "com.uplixam3e"
-        minSdk = 26
+        // COUI-Kit (ColorOS 17 look) needs Android 12 and up.
+        minSdk = 31
         targetSdk = 36
         // The public version restarts at 1.0.0 with the rebrand. versionCode must keep climbing:
         // Android refuses to install a build whose code is lower than the one already there.
@@ -95,6 +96,8 @@ dependencies {
     implementation(libs.androidx.graphics.shapes)
     // SSH and SFTP: pulling a finished build off a Linux box.
     implementation("com.github.mwiede:jsch:2.28.9")
+    // COUI-Kit: the ColorOS 17 look — capsule buttons, material blending, following light.
+    implementation("io.github.itoseo:coui:17.0.3")
 
     implementation(platform(libs.compose.bom))
     implementation(libs.compose.ui)

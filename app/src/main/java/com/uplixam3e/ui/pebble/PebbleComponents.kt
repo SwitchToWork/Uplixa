@@ -39,6 +39,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import com.itos.coui.button.CouiButtonStyle
+import com.itos.coui.text.CouiTextKind
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -177,6 +179,7 @@ fun PebbleTopBar(
  * page. [filled] flips it to the accent for the one primary action a page is allowed.
  */
 @Composable
+@Composable
 fun PebbleRoundButton(
     icon: ImageVector,
     description: String,
@@ -187,31 +190,19 @@ fun PebbleRoundButton(
     iconSize: Dp = 20.dp,
     enabled: Boolean = true,
 ) {
-    val pal = pebble
-    val interaction = remember { MutableInteractionSource() }
-    val bg by animateColorAsState(if (filled) pal.accent else pal.card, tween(180), label = "roundBg")
-    Box(
-        modifier =
-            modifier
-                .size(size)
-                .shadow(if (filled) 0.dp else 2.dp, CircleShape)
-                .clip(CircleShape)
-                .background(bg)
-                .alpha(if (enabled) 1f else 0.45f)
-                .pressScale(interaction)
-                .clickable(
-                    interactionSource = interaction,
-                    indication = null,
-                    enabled = enabled,
-                    onClick = onClick,
-                ),
-        contentAlignment = Alignment.Center,
+    // COUI's capsule button: equal width and height make a circle, with the press deformation and
+    // following light that come with it.
+    com.itos.coui.button.Button(
+        modifier = modifier.size(size),
+        onClick = onClick,
+        enabled = enabled,
+        style = if (filled) CouiButtonStyle.Primary else CouiButtonStyle.Secondary,
+        contentPadding = PaddingValues(0.dp),
     ) {
-        Icon(
+        com.itos.coui.icon.Icon(
+            modifier = Modifier.size(iconSize),
             imageVector = icon,
             contentDescription = description,
-            tint = if (filled) pal.onAccent else pal.ink,
-            modifier = Modifier.size(iconSize),
         )
     }
 }
@@ -369,6 +360,7 @@ fun PebbleSegmented(
 
 /** A chip. [selected] fills it with the accent, which is how a filter says it is in force. */
 @Composable
+@Composable
 fun PebblePill(
     text: String,
     onClick: () -> Unit,
@@ -376,23 +368,21 @@ fun PebblePill(
     selected: Boolean = false,
     icon: ImageVector? = null,
 ) {
-    val pal = pebble
-    val interaction = remember { MutableInteractionSource() }
-    val bg by animateColorAsState(if (selected) pal.accent else pal.chip, tween(180), label = "pillBg")
-    val fg by animateColorAsState(if (selected) pal.onAccent else pal.ink, tween(180), label = "pillFg")
-    Row(
-        modifier =
-            modifier
-                .clip(RoundedCornerShape(PebbleDim.pill))
-                .background(bg)
-                .pressScale(interaction, pressed = 0.94f)
-                .clickable(interactionSource = interaction, indication = null, onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    com.itos.coui.button.Button(
+        modifier = modifier.height(40.dp),
+        onClick = onClick,
+        style = if (selected) CouiButtonStyle.Primary else CouiButtonStyle.Secondary,
+        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
     ) {
-        if (icon != null) Icon(icon, null, tint = fg, modifier = Modifier.size(16.dp))
-        Text(text, style = PebbleType.pill, color = fg, maxLines = 1)
+        if (icon != null) {
+            com.itos.coui.icon.Icon(
+                modifier = Modifier.size(16.dp),
+                imageVector = icon,
+                contentDescription = null,
+            )
+            Spacer(Modifier.width(6.dp))
+        }
+        com.itos.coui.text.Text(text = text, kind = CouiTextKind.Chip, maxLines = 1)
     }
 }
 
@@ -446,6 +436,7 @@ fun PebbleSwitch(
  * the user guessing at what happens on mobile data, and that is the only thing they came to change.
  */
 @Composable
+@Composable
 fun PebbleToggleRow(
     icon: ImageVector,
     title: String,
@@ -469,11 +460,22 @@ fun PebbleToggleRow(
         Column(Modifier.weight(1f)) {
             Text(title, style = PebbleType.row, color = pal.ink)
             if (subtitle != null) {
-                Text(subtitle, style = PebbleType.body, color = pal.muted)
+                Text(
+                    text = subtitle,
+                    style = PebbleType.caption,
+                    color = pal.muted,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
-        Spacer(Modifier.width(10.dp))
-        PebbleSwitch(checked, onCheckedChange, enabled)
+        Spacer(Modifier.width(12.dp))
+        // COUI's switch: its own drag snap and loading state.
+        com.itos.coui.switch.Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
+        )
     }
 }
 
@@ -599,6 +601,7 @@ fun PebbleStat(
 
 /** The filled button at the foot of a sheet, and anywhere a page has one thing to press. */
 @Composable
+@Composable
 fun PebblePrimaryButton(
     text: String,
     onClick: () -> Unit,
@@ -606,39 +609,26 @@ fun PebblePrimaryButton(
     enabled: Boolean = true,
     icon: ImageVector? = null,
 ) {
-    val pal = pebble
-    val interaction = remember { MutableInteractionSource() }
-    Row(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .height(56.dp)
-                .clip(RoundedCornerShape(PebbleDim.pill))
-                .background(if (enabled) pal.accent else pal.hair)
-                .pressScale(interaction, pressed = 0.975f)
-                .clickable(
-                    interactionSource = interaction,
-                    indication = null,
-                    enabled = enabled,
-                    onClick = onClick,
-                ),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+    com.itos.coui.button.Button(
+        modifier = modifier.fillMaxWidth().height(56.dp),
+        onClick = onClick,
+        enabled = enabled,
+        style = CouiButtonStyle.Primary,
     ) {
         if (icon != null) {
-            Icon(icon, null, tint = if (enabled) pal.onAccent else pal.muted, modifier = Modifier.size(20.dp))
+            com.itos.coui.icon.Icon(
+                modifier = Modifier.size(20.dp),
+                imageVector = icon,
+                contentDescription = null,
+            )
             Spacer(Modifier.width(9.dp))
         }
-        Text(
-            text = text,
-            style = PebbleType.pill.copy(fontSize = 15.sp),
-            color = if (enabled) pal.onAccent else pal.muted,
-            maxLines = 1,
-        )
+        com.itos.coui.text.Text(text = text, kind = CouiTextKind.Button, maxLines = 1)
     }
 }
 
 /** The second button: a wash, no fill, for the choice that is not the main one. */
+@Composable
 @Composable
 fun PebbleSecondaryButton(
     text: String,
@@ -647,30 +637,21 @@ fun PebbleSecondaryButton(
     enabled: Boolean = true,
     icon: ImageVector? = null,
 ) {
-    val pal = pebble
-    val interaction = remember { MutableInteractionSource() }
-    Row(
-        modifier =
-            modifier
-                .height(52.dp)
-                .clip(RoundedCornerShape(PebbleDim.pill))
-                .background(pal.chip)
-                .pressScale(interaction)
-                .clickable(
-                    interactionSource = interaction,
-                    indication = null,
-                    enabled = enabled,
-                    onClick = onClick,
-                )
-                .padding(horizontal = 18.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
+    com.itos.coui.button.Button(
+        modifier = modifier.height(52.dp),
+        onClick = onClick,
+        enabled = enabled,
+        style = CouiButtonStyle.Secondary,
     ) {
         if (icon != null) {
-            Icon(icon, null, tint = pal.ink, modifier = Modifier.size(18.dp))
-            Spacer(Modifier.width(8.dp))
+            com.itos.coui.icon.Icon(
+                modifier = Modifier.size(19.dp),
+                imageVector = icon,
+                contentDescription = null,
+            )
+            Spacer(Modifier.width(9.dp))
         }
-        Text(text, style = PebbleType.pill, color = pal.ink, maxLines = 1)
+        com.itos.coui.text.Text(text = text, kind = CouiTextKind.Button, maxLines = 1)
     }
 }
 
