@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -178,7 +179,6 @@ fun PebbleTopBar(
  * as a physical thing to press, and it keeps the icon legible whatever colour the palette made the
  * page. [filled] flips it to the accent for the one primary action a page is allowed.
  */
-@Composable
 @Composable
 fun PebbleRoundButton(
     icon: ImageVector,
@@ -360,7 +360,6 @@ fun PebbleSegmented(
 
 /** A chip. [selected] fills it with the accent, which is how a filter says it is in force. */
 @Composable
-@Composable
 fun PebblePill(
     text: String,
     onClick: () -> Unit,
@@ -435,7 +434,6 @@ fun PebbleSwitch(
  * The explanation is not optional decoration. A row that says "Wi-Fi only" and nothing else leaves
  * the user guessing at what happens on mobile data, and that is the only thing they came to change.
  */
-@Composable
 @Composable
 fun PebbleToggleRow(
     icon: ImageVector,
@@ -601,7 +599,6 @@ fun PebbleStat(
 
 /** The filled button at the foot of a sheet, and anywhere a page has one thing to press. */
 @Composable
-@Composable
 fun PebblePrimaryButton(
     text: String,
     onClick: () -> Unit,
@@ -628,7 +625,6 @@ fun PebblePrimaryButton(
 }
 
 /** The second button: a wash, no fill, for the choice that is not the main one. */
-@Composable
 @Composable
 fun PebbleSecondaryButton(
     text: String,
